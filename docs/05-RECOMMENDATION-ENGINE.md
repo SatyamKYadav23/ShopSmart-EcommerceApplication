@@ -1,0 +1,110 @@
+# 05 — Recommendation Engine (Score-Based, No ML)
+
+## 1. Idea
+Every user action is a signal. Signals build a per-user **affinity** for categories and brands (recent actions count more). Each candidate product receives a **final score** that blends affinity, popularity, rating and recency. Highest scores are shown, with a diversity rule and a human-readable reason.
+
+## 2. Event Weights
+| Event | Weight |
+|---|---|
+| VIEW | 1 |
+| WISHLIST | 3 |
+| CART | 4 |
+| PURCHASE | 6 |
+
+## 3. Time Decay
+`decayedWeight = weight * 0.5 ^ (daysAgo / HALF_LIFE_DAYS)` with `HALF_LIFE_DAYS = 14`.
+Only events from the last `LOOKBACK_DAYS = 60` are read.
+
+## 4. Affinity (computed per user)
+```
+rawCategory[c] = sum(decayedWeight of events on products in category c)
+rawBrand[b]    = sum(decayedWeight of events on products of brand b)
+categoryAffinity[c] = rawCategory[c] / max(rawCategory)     // 0..1
+brandAffinity[b]    = rawBrand[b]    / max(rawBrand)        // 0..1
+```
+If the user has no events in the window -> **cold start**.
+
+## 5. Component Scores for a Candidate Product p (all 0..1)
+```
+categoryScore   = categoryAffinity[p.category]            (0 if none)
+brandScore      = brandAffinity[p.brand]                  (0 if none)
+popularityRaw   = 5 * purchase_count + 1 * view_count
+popularityScore = ln(1 + popularityRaw) / ln(1 + maxPopularityRaw)   // max over candidates
+ratingScore     = bayesianAvg / 5
+   bayesianAvg  = (avg_rating * rating_count + GLOBAL_MEAN * M) / (rating_count + M)
+   GLOBAL_MEAN = 3.5, M = 5
+recencyScore    = 0.5 ^ (ageInDays / 30)                  // new products get a small boost
+```
+
+## 6. Final Score
+```
+finalScore = 0.40*categoryScore + 0.15*brandScore + 0.20*popularityScore
+           + 0.15*ratingScore   + 0.10*recencyScore
+displayScore = round(finalScore * 100)
+```
+All weights are configurable (see section 11).
+
+## 7. Candidate Selection & Filters
+- Candidates: active products with `stock > 0`.
+- Exclude products the user **purchased in the last 30 days**.
+- Exclude products currently in the user's cart (optional flag, default true).
+- Pre-limit candidates to top 300 by popularity + the user's top 3 categories to keep it fast.
+
+## 8. Diversity Rule
+After sorting by `finalScore` desc, take items while limiting **max 4 items per category** in a section of 12. Fill remaining slots from the next best.
+
+## 9. Sections
+| Section | Logic |
+|---|---|
+| RECOMMENDED_FOR_YOU | Top 12 by `finalScore` with diversity rule (personalized users only) |
+| BECAUSE_YOU_VIEWED | Take the category of the user's most recent VIEW/CART event; top 8 by `finalScore` in that category excluding recently viewed 5 products |
+| TRENDING | Top 12 by `popularityScore*0.6 + ratingScore*0.4` (store-wide, last-90-day weighting not required) |
+| NEW_ARRIVALS | Top 12 newest active products, tie-break by rating |
+| SIMILAR (product page) | Same category (+0.5), same brand (+0.2), price within ±30% (+0.2), `ratingScore` (+0.1), exclude the product itself |
+
+## 10. Reason Strings (pick the first that applies)
+1. `categoryScore >= 0.6` -> "Popular in {Category} — you browse this often"
+2. `brandScore >= 0.6` -> "More from {Brand}"
+3. `popularityScore >= 0.7` -> "Trending right now"
+4. `ratingScore >= 0.8` -> "Highly rated by shoppers"
+5. `recencyScore >= 0.7` -> "New arrival"
+6. default -> "Picked for you"
+
+## 11. Configuration (application.yml)
+```yaml
+shopsmart:
+  recommendation:
+    half-life-days: 14
+    lookback-days: 60
+    event-weights: { view: 1, wishlist: 3, cart: 4, purchase: 6 }
+    weights: { category: 0.40, brand: 0.15, popularity: 0.20, rating: 0.15, recency: 0.10 }
+    bayes: { global-mean: 3.5, min-votes: 5 }
+    max-per-category: 4
+    home-section-size: 12
+    exclude-purchased-days: 30
+    cache-ttl-seconds: 120
+```
+
+## 12. Caching
+- Caffeine cache `homeRecs` keyed by `userId`, TTL 120 s; evict that user's entry when a new event is recorded.
+- Trending and New Arrivals cached globally for 5 minutes.
+
+## 13. Cold Start
+- Guest or user with zero events: `personalized=false` -> TRENDING + NEW_ARRIVALS only.
+- User with few events (<3): still personalized, but popularity/rating dominate naturally since affinity is small.
+
+## 14. Required Unit Tests
+1. Decay: an event from 14 days ago weighs half of today's.
+2. Affinity normalization: top category equals 1.0.
+3. Purchased-recently products are excluded.
+4. Diversity rule: never more than 4 per category in 12.
+5. Cold start returns `personalized=false`.
+6. Changing weights in config changes order (use test properties).
+7. After viewing 5 products of Category X, X products rank above unrelated equal-popularity products.
+8. Bayesian rating: a 5.0 item with 1 vote ranks below a 4.6 item with 200 votes.
+
+## 15. Demo Script (to verify the feature visually)
+1. Log in as a fresh user -> home shows Trending + New Arrivals only.
+2. View 5 different Footwear products, add one to cart.
+3. Reload home -> "Recommended for You" appears, Footwear dominates, "Because you viewed Footwear" section appears.
+4. Purchase one footwear product -> it disappears from recommendations.
