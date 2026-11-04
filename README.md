@@ -22,6 +22,19 @@ shopsmart/
 └── frontend/                <- React + Vite
 ```
 
+## Running locally
+
+```powershell
+# (1) Start database
+docker compose up -d
+
+# (2) Start backend
+cd backend; .\mvnw.cmd spring-boot:run
+
+# (3) Start frontend
+cd frontend; npm install; npm run dev
+```
+
 ## Document Index
 | # | File | Purpose |
 |---|---|---|
