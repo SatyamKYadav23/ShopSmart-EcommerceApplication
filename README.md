@@ -24,8 +24,10 @@ shopsmart/
 
 ## Running locally
 
+Host port 5433 is used to avoid clashing with a locally installed PostgreSQL.
+
 ```powershell
-# (1) Start database
+# (1) Start database (runs on host port 5433)
 docker compose up -d
 
 # (2) Start backend

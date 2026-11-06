@@ -19,6 +19,7 @@
 Provide `.env.example` files for both apps. Add `.env` to `.gitignore`.
 
 ## 2. Local Development (docker-compose.yml)
+Host port 5433 is used to avoid clashing with a locally installed PostgreSQL.
 ```yaml
 services:
   db:
@@ -27,7 +28,7 @@ services:
       POSTGRES_DB: shopsmart
       POSTGRES_USER: shopsmart
       POSTGRES_PASSWORD: shopsmart
-    ports: ["5432:5432"]
+    ports: ["5433:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
 volumes:
   pgdata:
