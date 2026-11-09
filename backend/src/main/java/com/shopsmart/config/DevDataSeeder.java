@@ -1,5 +1,8 @@
 package com.shopsmart.config;
 
+import com.shopsmart.category.Category;
+import com.shopsmart.category.CategoryRepository;
+import com.shopsmart.category.SlugUtils;
 import com.shopsmart.user.Role;
 import com.shopsmart.user.User;
 import com.shopsmart.user.UserRepository;
@@ -20,11 +23,23 @@ import java.util.List;
 public class DevDataSeeder implements CommandLineRunner {
 
     private final UserRepository userRepository;
+    private final CategoryRepository categoryRepository;
     private final PasswordEncoder passwordEncoder;
     private final Environment environment;
 
     @Value("${shopsmart.seed.enabled:false}")
     private boolean seedEnabled;
+
+    private static final List<String> SEED_CATEGORIES = List.of(
+            "Electronics",
+            "Mobiles",
+            "Fashion",
+            "Footwear",
+            "Home & Kitchen",
+            "Books",
+            "Beauty",
+            "Sports"
+    );
 
     @Override
     public void run(String... args) {
@@ -38,7 +53,7 @@ public class DevDataSeeder implements CommandLineRunner {
             return;
         }
 
-        boolean seededAny = false;
+        boolean seededAnyUsers = false;
 
         if (!userRepository.existsByEmail("admin@shopsmart.com")) {
             User admin = User.builder()
@@ -48,7 +63,7 @@ public class DevDataSeeder implements CommandLineRunner {
                     .role(Role.ADMIN)
                     .build();
             userRepository.save(admin);
-            seededAny = true;
+            seededAnyUsers = true;
         }
 
         if (!userRepository.existsByEmail("demo@shopsmart.com")) {
@@ -59,11 +74,28 @@ public class DevDataSeeder implements CommandLineRunner {
                     .role(Role.CUSTOMER)
                     .build();
             userRepository.save(demo);
-            seededAny = true;
+            seededAnyUsers = true;
         }
 
-        if (seededAny) {
+        if (seededAnyUsers) {
             log.warn("Seed users were created (admin@shopsmart.com, demo@shopsmart.com). These default credentials must be changed in production!");
+        }
+
+        boolean seededAnyCategories = false;
+        for (String catName : SEED_CATEGORIES) {
+            if (!categoryRepository.existsByNameIgnoreCase(catName)) {
+                String slug = SlugUtils.toSlug(catName);
+                Category category = Category.builder()
+                        .name(catName)
+                        .slug(slug)
+                        .build();
+                categoryRepository.save(category);
+                seededAnyCategories = true;
+            }
+        }
+
+        if (seededAnyCategories) {
+            log.info("Dev seed categories created (8 categories).");
         }
     }
 }
