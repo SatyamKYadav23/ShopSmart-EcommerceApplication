@@ -29,6 +29,8 @@ shopsmart:
     # DEV-ONLY secret; MUST be overridden via JWT_SECRET in production. Minimum 32 characters (256-bit).
     secret: ${JWT_SECRET:shopsmart-dev-secret-key-must-be-at-least-32-chars-long-for-hs256}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  seed:
+    enabled: ${SHOPSMART_SEED:false}
   recommendation:
     half-life-days: 14
     lookback-days: 60
