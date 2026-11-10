@@ -52,7 +52,7 @@ class CategoryIntegrationTest {
     }
 
     @Test
-    @DisplayName("Public list works without a token and contains the 8 seeded categories with productCount 0")
+    @DisplayName("Public list works without a token and contains the 8 seeded categories with productCount 15")
     void publicList_worksWithoutToken_contains8SeededCategories() throws Exception {
         mockMvc.perform(get("/api/categories"))
                 .andExpect(status().isOk())
@@ -61,7 +61,9 @@ class CategoryIntegrationTest {
                         "Electronics", "Mobiles", "Fashion", "Footwear",
                         "Home & Kitchen", "Books", "Beauty", "Sports"
                 )))
-                .andExpect(jsonPath("$[0].productCount").value(0));
+                .andExpect(jsonPath("$[?(@.slug == 'electronics')].productCount").value(hasItem(15)))
+                .andExpect(jsonPath("$[?(@.slug == 'mobiles')].productCount").value(hasItem(15)))
+                .andExpect(jsonPath("$[?(@.slug == 'fashion')].productCount").value(hasItem(15)));
     }
 
     @Test

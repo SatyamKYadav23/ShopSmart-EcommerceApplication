@@ -1,0 +1,842 @@
+[
+  {
+    "name": "Sony WH-1000XM5 Wireless Headphones",
+    "description": "Premium audio device designed for immersive listening. Built with durable materials for long-lasting daily use.",
+    "price": 29990,
+    "brand": "Sony",
+    "categorySlug": "electronics"
+  },
+  {
+    "name": "Bose QuietComfort 45 Headphones",
+    "description": "Comfortable over-ear headset delivering balanced sound. Ideal for home and office listening environments.",
+    "price": 24900,
+    "brand": "Bose",
+    "categorySlug": "electronics"
+  },
+  {
+    "name": "JBL Flip 6 Portable Bluetooth Speaker",
+    "description": "Compact wireless speaker built for on-the-go music. Features sturdy construction and convenient portability.",
+    "price": 9999,
+    "brand": "JBL",
+    "categorySlug": "electronics"
+  },
+  {
+    "name": "Logitech MX Master 3S Wireless Mouse",
+    "description": "Ergonomic computing accessory designed for smooth productivity. Provides reliable tracking across multiple surfaces.",
+    "price": 8995,
+    "brand": "Logitech",
+    "categorySlug": "electronics"
+  },
+  {
+    "name": "Dell UltraSharp 27-inch 4K Monitor",
+    "description": "High-resolution desktop display suitable for daily computing tasks. Offers clear visuals and versatile connectivity.",
+    "price": 52990,
+    "brand": "Dell",
+    "categorySlug": "electronics"
+  },
+  {
+    "name": "HP Wireless Ergonomic Keyboard Combo",
+    "description": "Comfortable desktop typing solution with responsive keys. Engineered for quiet and efficient everyday typing.",
+    "price": 2499,
+    "brand": "HP",
+    "categorySlug": "electronics"
+  },
+  {
+    "name": "Canon EOS 1500D DSLR Camera",
+    "description": "Versatile digital camera designed to capture everyday moments. Easy to handle with intuitive controls.",
+    "price": 41990,
+    "brand": "Canon",
+    "categorySlug": "electronics"
+  },
+  {
+    "name": "Sony SRS-XB100 Compact Speaker",
+    "description": "Lightweight portable speaker delivering clear sound in a small form factor. Easy to carry anywhere.",
+    "price": 3990,
+    "brand": "Sony",
+    "categorySlug": "electronics"
+  },
+  {
+    "name": "Bose SoundLink Flex Bluetooth Speaker",
+    "description": "Rugged outdoor wireless speaker designed for dependable audio. Weather-resistant casing for versatile placement.",
+    "price": 13900,
+    "brand": "Bose",
+    "categorySlug": "electronics"
+  },
+  {
+    "name": "JBL Tune 760NC Over-Ear Headphones",
+    "description": "Foldable wireless headset crafted for everyday convenience. Soft ear cushions ensure comfortable extended wear.",
+    "price": 5499,
+    "brand": "JBL",
+    "categorySlug": "electronics"
+  },
+  {
+    "name": "Logitech C920 Pro HD Webcam",
+    "description": "Reliable desktop camera for video meetings and recordings. Delivers clear picture quality in varied lighting.",
+    "price": 6995,
+    "brand": "Logitech",
+    "categorySlug": "electronics"
+  },
+  {
+    "name": "Dell Pro Stereo USB Headset",
+    "description": "Lightweight communication headset with clear microphone pickup. Well-suited for calls and remote collaboration.",
+    "price": 4499,
+    "brand": "Dell",
+    "categorySlug": "electronics"
+  },
+  {
+    "name": "HP Pavilion 24-inch FHD Display",
+    "description": "Sleek desktop monitor delivering vibrant colors. Thin bezels provide an expansive viewing area.",
+    "price": 14990,
+    "brand": "HP",
+    "categorySlug": "electronics"
+  },
+  {
+    "name": "Canon PowerShot V10 Vlog Camera",
+    "description": "Pocket-sized multimedia recording camera for creative projects. Simple interface with built-in stand support.",
+    "price": 35990,
+    "brand": "Canon",
+    "categorySlug": "electronics"
+  },
+  {
+    "name": "Logitech K380 Multi-Device Keyboard",
+    "description": "Compact wireless keyboard compatible with multiple operating systems. Slim profile fits easily into bags.",
+    "price": 2795,
+    "brand": "Logitech",
+    "categorySlug": "electronics"
+  },
+  {
+    "name": "Apple iPhone 15 Pro 128GB",
+    "description": "Modern smartphone built with premium materials. Offers a responsive touchscreen and seamless mobile experience.",
+    "price": 119900,
+    "brand": "Apple",
+    "categorySlug": "mobiles"
+  },
+  {
+    "name": "Apple iPhone 15 128GB",
+    "description": "Reliable everyday smartphone featuring a bright display. Sleek design with all-day battery efficiency.",
+    "price": 72999,
+    "brand": "Apple",
+    "categorySlug": "mobiles"
+  },
+  {
+    "name": "Samsung Galaxy S24 Ultra 256GB",
+    "description": "Flagship mobile handset offering expansive screen real estate. Includes integrated stylus and solid build quality.",
+    "price": 124999,
+    "brand": "Samsung",
+    "categorySlug": "mobiles"
+  },
+  {
+    "name": "Samsung Galaxy A55 5G 128GB",
+    "description": "Capable mid-range phone with modern connectivity options. Smooth performance for everyday apps and browsing.",
+    "price": 39999,
+    "brand": "Samsung",
+    "categorySlug": "mobiles"
+  },
+  {
+    "name": "Samsung Galaxy M34 5G 128GB",
+    "description": "Practical smartphone equipped with a long-lasting battery. Bright screen suitable for outdoor viewing.",
+    "price": 16999,
+    "brand": "Samsung",
+    "categorySlug": "mobiles"
+  },
+  {
+    "name": "OnePlus 12 256GB",
+    "description": "High-performance smartphone with rapid charging capabilities. Clean software experience and sleek exterior.",
+    "price": 64999,
+    "brand": "OnePlus",
+    "categorySlug": "mobiles"
+  },
+  {
+    "name": "OnePlus Nord CE 4 128GB",
+    "description": "Balanced mobile device built for seamless everyday communication. Lightweight frame with durable finish.",
+    "price": 24999,
+    "brand": "OnePlus",
+    "categorySlug": "mobiles"
+  },
+  {
+    "name": "OnePlus Open Foldable 512GB",
+    "description": "Innovative folding mobile handset providing dual-screen utility. Premium hinges and expansive workspace.",
+    "price": 128999,
+    "brand": "OnePlus",
+    "categorySlug": "mobiles"
+  },
+  {
+    "name": "Xiaomi Redmi Note 13 Pro Plus",
+    "description": "Feature-rich mobile device with vibrant curved screen. Fast charging support and modern aesthetic.",
+    "price": 29999,
+    "brand": "Xiaomi",
+    "categorySlug": "mobiles"
+  },
+  {
+    "name": "Xiaomi 14 Ultra 512GB",
+    "description": "Advanced handheld phone focused on mobile imaging and speed. Durable construction with ergonomic curves.",
+    "price": 99999,
+    "brand": "Xiaomi",
+    "categorySlug": "mobiles"
+  },
+  {
+    "name": "Xiaomi Redmi 13C 128GB",
+    "description": "Accessible entry-level smartphone for basic daily connectivity. Sturdy design with large battery capacity.",
+    "price": 8999,
+    "brand": "Xiaomi",
+    "categorySlug": "mobiles"
+  },
+  {
+    "name": "Google Pixel 8 Pro 128GB",
+    "description": "Refined smartphone with intelligent software integration. Crisp display and distinctive camera bar styling.",
+    "price": 94999,
+    "brand": "Google",
+    "categorySlug": "mobiles"
+  },
+  {
+    "name": "Google Pixel 7a 128GB",
+    "description": "Compact phone delivering smooth day-to-day operations. Reliable security updates and pocket-friendly dimensions.",
+    "price": 37999,
+    "brand": "Google",
+    "categorySlug": "mobiles"
+  },
+  {
+    "name": "Motorola Edge 50 Pro 256GB",
+    "description": "Curved edge mobile phone featuring rapid charging. Elegant back panel finish with lightweight feel.",
+    "price": 31999,
+    "brand": "Motorola",
+    "categorySlug": "mobiles"
+  },
+  {
+    "name": "Motorola Moto G64 5G 128GB",
+    "description": "Sturdy Android phone equipped with ample battery capacity. Ideal for streaming and daily messaging.",
+    "price": 14999,
+    "brand": "Motorola",
+    "categorySlug": "mobiles"
+  },
+  {
+    "name": "Levi's Men's 511 Slim Fit Jeans",
+    "description": "Classic denim trousers crafted for comfortable daily wear. Features durable stitching and timeless styling.",
+    "price": 2799,
+    "brand": "Levi's",
+    "categorySlug": "fashion"
+  },
+  {
+    "name": "Levi's Classic Denim Trucker Jacket",
+    "description": "Versatile outerwear layer made from robust cotton denim. Easily pairs with casual and semi-casual outfits.",
+    "price": 4999,
+    "brand": "Levi's",
+    "categorySlug": "fashion"
+  },
+  {
+    "name": "Levi's Graphic Crew Neck Cotton T-Shirt",
+    "description": "Soft cotton jersey tee with a printed graphic chest detail. Breathable fabric suitable for warm weather.",
+    "price": 1199,
+    "brand": "Levi's",
+    "categorySlug": "fashion"
+  },
+  {
+    "name": "Zara Textured Breathable Casual Shirt",
+    "description": "Modern button-down shirt made with lightweight textured fabric. Clean silhouette suitable for smart-casual wear.",
+    "price": 2990,
+    "brand": "Zara",
+    "categorySlug": "fashion"
+  },
+  {
+    "name": "Zara Slim Fit Chino Trousers",
+    "description": "Tailored cotton chinos designed for effortless styling. Provides comfortable stretch throughout the day.",
+    "price": 3590,
+    "brand": "Zara",
+    "categorySlug": "fashion"
+  },
+  {
+    "name": "H&M Regular Fit Cotton Blend Hoodie",
+    "description": "Cozy hooded sweatshirt with front kangaroo pocket. Brushed interior provides added warmth on cooler days.",
+    "price": 1999,
+    "brand": "H&M",
+    "categorySlug": "fashion"
+  },
+  {
+    "name": "H&M Relaxed Fit Poplin Casual Shirt",
+    "description": "Crisp cotton poplin shirt with a spread collar. Relaxed cut allows comfortable movement.",
+    "price": 1499,
+    "brand": "H&M",
+    "categorySlug": "fashion"
+  },
+  {
+    "name": "H&M 3-Pack Classic Cotton T-Shirts",
+    "description": "Multi-pack of essential short-sleeve crewneck shirts. Soft combed cotton makes them great everyday basics.",
+    "price": 1299,
+    "brand": "H&M",
+    "categorySlug": "fashion"
+  },
+  {
+    "name": "Allen Solly Men's Solid Pique Polo T-Shirt",
+    "description": "Smart polo collar shirt with ribbed cuffs. Ideal choice for weekend outings or casual office Fridays.",
+    "price": 999,
+    "brand": "Allen Solly",
+    "categorySlug": "fashion"
+  },
+  {
+    "name": "Allen Solly Slim Fit Formal Trousers",
+    "description": "Sharp dress trousers crafted for office attire. Features tailored front creases and comfortable waist.",
+    "price": 2199,
+    "brand": "Allen Solly",
+    "categorySlug": "fashion"
+  },
+  {
+    "name": "Peter England Men's Formal Dress Shirt",
+    "description": "Classic solid dress shirt suitable for professional settings. Wrinkle-resistant cotton blend fabric.",
+    "price": 1299,
+    "brand": "Peter England",
+    "categorySlug": "fashion"
+  },
+  {
+    "name": "Peter England Navy Single Breasted Blazer",
+    "description": "Structured formal jacket designed to elevate formal wardrobe. Styled with notched lapels and neat buttons.",
+    "price": 5499,
+    "brand": "Peter England",
+    "categorySlug": "fashion"
+  },
+  {
+    "name": "FabIndia Hand Block Printed Cotton Kurta",
+    "description": "Traditional long tunic made from breathable handloom cotton. Decorated with subtle artisanal print motifs.",
+    "price": 1890,
+    "brand": "FabIndia",
+    "categorySlug": "fashion"
+  },
+  {
+    "name": "FabIndia Silk Blend Traditional Nehru Jacket",
+    "description": "Sleeveless ethnic vest with mandarin collar. Adds a touch of sophistication to festive occasions.",
+    "price": 3990,
+    "brand": "FabIndia",
+    "categorySlug": "fashion"
+  },
+  {
+    "name": "FabIndia Solid Pure Cotton Casual Trouser",
+    "description": "Straight-cut casual pants made from gentle woven cotton. Elasticated drawstring waist for relaxed fit.",
+    "price": 1590,
+    "brand": "FabIndia",
+    "categorySlug": "fashion"
+  },
+  {
+    "name": "Nike Air Max SC Men's Running Shoes",
+    "description": "Sporty lace-up sneakers offering cushioned steps. Styled with heritage track look for street or gym.",
+    "price": 6495,
+    "brand": "Nike",
+    "categorySlug": "footwear"
+  },
+  {
+    "name": "Nike Revolution 6 Lightweight Road Running Shoes",
+    "description": "Flexible road trainers made with recycled mesh materials. Provides soft feel across every stride.",
+    "price": 3695,
+    "brand": "Nike",
+    "categorySlug": "footwear"
+  },
+  {
+    "name": "Nike Court Vision Low Retro Sneakers",
+    "description": "Basketball-inspired low-top sneakers with durable rubber cupsole. Crisp overlays and vintage charm.",
+    "price": 4995,
+    "brand": "Nike",
+    "categorySlug": "footwear"
+  },
+  {
+    "name": "Adidas Ultraboost Light Performance Running Shoes",
+    "description": "Energy-returning running footwear built for long-distance comfort. Foot-hugging knit upper for support.",
+    "price": 11999,
+    "brand": "Adidas",
+    "categorySlug": "footwear"
+  },
+  {
+    "name": "Adidas Originals Superstar Classic Leather Sneakers",
+    "description": "Iconic shell-toe trainers with timeless 3-stripes detailing. Full-grain leather upper for lasting durability.",
+    "price": 8999,
+    "brand": "Adidas",
+    "categorySlug": "footwear"
+  },
+  {
+    "name": "Adidas Galaxy 6 Daily Training Shoes",
+    "description": "Breathable workout shoes featuring cushioned midsole technology. Grippy outsole keeps steps stable.",
+    "price": 3499,
+    "brand": "Adidas",
+    "categorySlug": "footwear"
+  },
+  {
+    "name": "Puma Smash v2 Low-Top Leather Sneakers",
+    "description": "Clean court-inspired tennis sneakers with soft suede accents. Sleek aesthetic fits casual daily outfits.",
+    "price": 2999,
+    "brand": "Puma",
+    "categorySlug": "footwear"
+  },
+  {
+    "name": "Puma Velocity Nitro 2 Distance Running Shoes",
+    "description": "Lightweight running shoes offering responsive cushioning. Reflective elements for improved dawn or dusk visibility.",
+    "price": 7999,
+    "brand": "Puma",
+    "categorySlug": "footwear"
+  },
+  {
+    "name": "Puma Softride Pro Slip-On Walking Shoes",
+    "description": "Easy-on athletic footwear designed for maximum walking convenience. Plush foam base supports heels.",
+    "price": 2499,
+    "brand": "Puma",
+    "categorySlug": "footwear"
+  },
+  {
+    "name": "Reebok Club C 85 Vintage Court Sneakers",
+    "description": "Classic retro tennis shoes constructed from supple garment leather. Minimalist silhouette for everyday styling.",
+    "price": 6599,
+    "brand": "Reebok",
+    "categorySlug": "footwear"
+  },
+  {
+    "name": "Reebok Floatride Energy 5 Road Running Shoes",
+    "description": "Supportive road running sneakers designed for smooth transitions. Lightweight chassis balances speed and comfort.",
+    "price": 8499,
+    "brand": "Reebok",
+    "categorySlug": "footwear"
+  },
+  {
+    "name": "Clarks Tilden Walk Formal Leather Derby Shoes",
+    "description": "Polished leather dress shoes suitable for formal events and office. Discreet stretch panels assist fit.",
+    "price": 4999,
+    "brand": "Clarks",
+    "categorySlug": "footwear"
+  },
+  {
+    "name": "Clarks Whiddon Plain Slip-On Leather Loafers",
+    "description": "Smart slip-on leather footwear with cushioned footbed. Elegant square toe profile coordinates with suits.",
+    "price": 5499,
+    "brand": "Clarks",
+    "categorySlug": "footwear"
+  },
+  {
+    "name": "Red Tape Classic Leather Chelsea Ankle Boots",
+    "description": "Pull-on ankle boots crafted with genuine leather uppers. Elastic side gussets make dressing quick.",
+    "price": 2799,
+    "brand": "Red Tape",
+    "categorySlug": "footwear"
+  },
+  {
+    "name": "Red Tape Casual Lace-Up Canvas Lifestyle Sneakers",
+    "description": "Low-profile canvas shoes with flexible vulcanized rubber sole. Lightweight build ideal for sunny days.",
+    "price": 1299,
+    "brand": "Red Tape",
+    "categorySlug": "footwear"
+  },
+  {
+    "name": "Philips Daily Collection Multi-Function Food Processor",
+    "description": "Versatile kitchen appliance designed for chopping and slicing. Compact base saves countertop space.",
+    "price": 7495,
+    "brand": "Philips",
+    "categorySlug": "home-kitchen"
+  },
+  {
+    "name": "Philips Digital Rapid Air Fryer 4.1L",
+    "description": "Modern convection cooker for crispy meals with less oil. Digital preset menu simplifies everyday frying.",
+    "price": 8999,
+    "brand": "Philips",
+    "categorySlug": "home-kitchen"
+  },
+  {
+    "name": "Prestige Deluxe Alpha Stainless Steel Pressure Cooker 3L",
+    "description": "Heavy-duty induction-compatible cooker with safety valve. Durable steel body ensures uniform cooking.",
+    "price": 2450,
+    "brand": "Prestige",
+    "categorySlug": "home-kitchen"
+  },
+  {
+    "name": "Prestige Omega Select Plus Non-Stick Kitchen Set",
+    "description": "Multi-piece cookware collection with scratch-resistant coating. Stay-cool handles provide secure grip.",
+    "price": 3999,
+    "brand": "Prestige",
+    "categorySlug": "home-kitchen"
+  },
+  {
+    "name": "Prestige Iris 750W 3-Jar Mixer Grinder",
+    "description": "Powerful motor unit capable of grinding wet and dry spices. Stainless steel jars withstand heavy daily use.",
+    "price": 3299,
+    "brand": "Prestige",
+    "categorySlug": "home-kitchen"
+  },
+  {
+    "name": "Hawkins Contura Hard Anodised Pressure Cooker 5L",
+    "description": "Curved-body pressure cooker designed for easy stirring. Hard anodised surface will not react with acidic food.",
+    "price": 2675,
+    "brand": "Hawkins",
+    "categorySlug": "home-kitchen"
+  },
+  {
+    "name": "Hawkins Futura Nonstick Heavy Gauge Frying Pan",
+    "description": "Thick aluminum skillet ensuring even heat distribution. Sturdy stainless steel handle remains cool.",
+    "price": 1550,
+    "brand": "Hawkins",
+    "categorySlug": "home-kitchen"
+  },
+  {
+    "name": "Pigeon by Stovekraft Cruise Induction Cooktop 1800W",
+    "description": "Flameless digital stove designed for rapid heating. Preset timer functions ensure energy efficiency.",
+    "price": 1799,
+    "brand": "Pigeon",
+    "categorySlug": "home-kitchen"
+  },
+  {
+    "name": "Pigeon Stainless Steel Electric Cordless Kettle 1.5L",
+    "description": "Quick-boiling water kettle with auto shut-off protection. Cordless jug detaches from 360-degree swivel base.",
+    "price": 699,
+    "brand": "Pigeon",
+    "categorySlug": "home-kitchen"
+  },
+  {
+    "name": "Wonderchef Nutri-Blend Compact Mixer Grinder Blender",
+    "description": "High-speed personal blender for fresh juices and smoothies. Transparent unbreakable polycarbonate jars.",
+    "price": 2999,
+    "brand": "Wonderchef",
+    "categorySlug": "home-kitchen"
+  },
+  {
+    "name": "Wonderchef Regalia 15-Bar Espresso Coffee Machine",
+    "description": "Home espresso maker designed for brewing aromatic coffee. Built-in steam wand froths milk for cappuccinos.",
+    "price": 9999,
+    "brand": "Wonderchef",
+    "categorySlug": "home-kitchen"
+  },
+  {
+    "name": "Milton Thermosteel Flip Lid Insulated Flask 1000ml",
+    "description": "Double-walled vacuum bottle keeping beverages hot or cold for hours. Leak-proof cap ensures safe travel.",
+    "price": 980,
+    "brand": "Milton",
+    "categorySlug": "home-kitchen"
+  },
+  {
+    "name": "Milton Pro Cook Pre-Seasoned Cast Iron Casserole",
+    "description": "Traditional heavy Dutch oven holding heat exceptionally well. Suitable for slow cooking on stovetop or oven.",
+    "price": 2899,
+    "brand": "Milton",
+    "categorySlug": "home-kitchen"
+  },
+  {
+    "name": "Philips EasyTouch Handheld Garment Steamer",
+    "description": "Portable steam brush designed for removing creases on delicate fabrics. Ready to use in seconds.",
+    "price": 3499,
+    "brand": "Philips",
+    "categorySlug": "home-kitchen"
+  },
+  {
+    "name": "Prestige Royale Plus Stainless Steel 3 Burner Gas Stove",
+    "description": "Reliable gas cooktop with tri-pin brass burners. Sturdy pan supports accommodate varied pot sizes.",
+    "price": 5490,
+    "brand": "Prestige",
+    "categorySlug": "home-kitchen"
+  },
+  {
+    "name": "Atomic Habits by James Clear",
+    "description": "Practical guide exploring effective strategies for behavior change. Provides simple steps to build productive routines.",
+    "price": 549,
+    "brand": "Penguin",
+    "categorySlug": "books"
+  },
+  {
+    "name": "Sapiens A Brief History of Humankind by Yuval Noah Harari",
+    "description": "Fascinating examination of human evolution and historical societies. A thought-provoking perspective on civilization.",
+    "price": 499,
+    "brand": "Vintage",
+    "categorySlug": "books"
+  },
+  {
+    "name": "The Psychology of Money by Morgan Housel",
+    "description": "Collection of insightful stories examining human relationships with wealth. Easy-to-read chapters on financial decisions.",
+    "price": 349,
+    "brand": "HarperCollins",
+    "categorySlug": "books"
+  },
+  {
+    "name": "The Alchemist by Paulo Coelho",
+    "description": "Inspirational fable following a shepherd boy on a quest for destiny. Celebrated international narrative on perseverance.",
+    "price": 299,
+    "brand": "HarperCollins",
+    "categorySlug": "books"
+  },
+  {
+    "name": "Think and Grow Rich by Napoleon Hill",
+    "description": "Classic motivational literature outlining principles for personal achievement. Time-tested lessons on mindset and ambition.",
+    "price": 199,
+    "brand": "Rupa",
+    "categorySlug": "books"
+  },
+  {
+    "name": "Harry Potter and the Philosopher's Stone by J.K. Rowling",
+    "description": "Charming fantasy novel introducing the magical wizarding realm. Beloved adventure for readers of all ages.",
+    "price": 450,
+    "brand": "Bloomsbury",
+    "categorySlug": "books"
+  },
+  {
+    "name": "Ikigai The Japanese Secret to a Long and Happy Life",
+    "description": "Uplifting lifestyle book studying habits of centenarians in Okinawa. Offers gentle wisdom on purpose and wellness.",
+    "price": 399,
+    "brand": "Penguin",
+    "categorySlug": "books"
+  },
+  {
+    "name": "Rich Dad Poor Dad by Robert T. Kiyosaki",
+    "description": "Influential personal finance book contrasting two distinct financial mindsets. Explains foundational concepts of assets and cash flow.",
+    "price": 380,
+    "brand": "Simon & Schuster",
+    "categorySlug": "books"
+  },
+  {
+    "name": "Deep Work by Cal Newport",
+    "description": "Productivity book arguing for focused success in a distracted world. Offers actionable rules to cultivate intense concentration.",
+    "price": 420,
+    "brand": "Piatkus",
+    "categorySlug": "books"
+  },
+  {
+    "name": "The Subtle Art of Not Giving a Fck by Mark Manson",
+    "description": "Frank philosophical guide advocating self-awareness and acceptance. Humorous approach to living a grounded life.",
+    "price": 399,
+    "brand": "HarperCollins",
+    "categorySlug": "books"
+  },
+  {
+    "name": "Zero to One by Peter Thiel",
+    "description": "Exploration of startup innovation and building original businesses. Thoughtful essays on technology and progress.",
+    "price": 475,
+    "brand": "Penguin",
+    "categorySlug": "books"
+  },
+  {
+    "name": "Man's Search for Meaning by Viktor E. Frankl",
+    "description": "Memoir and psychological study on resilience under extreme adversity. Powerful reflections on purpose and dignity.",
+    "price": 280,
+    "brand": "Vintage",
+    "categorySlug": "books"
+  },
+  {
+    "name": "Steve Jobs by Walter Isaacson",
+    "description": "Comprehensive biography detailing the creative life of a technology visionary. Candid chronicle of ambition and design.",
+    "price": 699,
+    "brand": "Simon & Schuster",
+    "categorySlug": "books"
+  },
+  {
+    "name": "Wings of Fire An Autobiography of APJ Abdul Kalam",
+    "description": "Inspiring life story of India's renowned missile scientist and statesman. Illuminates dedication to education and country.",
+    "price": 325,
+    "brand": "Universities Press",
+    "categorySlug": "books"
+  },
+  {
+    "name": "The Intelligent Investor by Benjamin Graham",
+    "description": "Authoritative handbook on value investing and market risk management. Longstanding guide for sensible portfolio building.",
+    "price": 599,
+    "brand": "HarperCollins",
+    "categorySlug": "books"
+  },
+  {
+    "name": "Minimalist 10 Percent Niacinamide Face Serum",
+    "description": "Lightweight clarifying face liquid formulated for daily application. Helps nourish and balance skin complexion.",
+    "price": 599,
+    "brand": "Minimalist",
+    "categorySlug": "beauty"
+  },
+  {
+    "name": "Minimalist SPF 50 Multi-Vitamin Sunscreen",
+    "description": "Broad-spectrum daily sun cream offering skin barrier support. Absorbs smoothly without greasy residue.",
+    "price": 399,
+    "brand": "Minimalist",
+    "categorySlug": "beauty"
+  },
+  {
+    "name": "Minimalist 2 Percent Salicylic Acid Face Serum",
+    "description": "Exfoliating skincare solution crafted for gentle skin smoothing. Suitable for application during evening routines.",
+    "price": 549,
+    "brand": "Minimalist",
+    "categorySlug": "beauty"
+  },
+  {
+    "name": "L'Oreal Paris Revitalift Hyaluronic Acid Serum",
+    "description": "Hydrating facial treatment delivering concentrated moisture. Leaves skin feeling soft, plump, and supple.",
+    "price": 899,
+    "brand": "L'Oreal",
+    "categorySlug": "beauty"
+  },
+  {
+    "name": "L'Oreal Paris Extraordinary Oil Nourishing Hair Serum",
+    "description": "Multipurpose hair oil blend designed to add shine and manageability. Tames flyaways without weighing hair down.",
+    "price": 599,
+    "brand": "L'Oreal",
+    "categorySlug": "beauty"
+  },
+  {
+    "name": "Nivea Soft Light Moisturizing Cream 200ml",
+    "description": "Gentle daily moisture cream with jojoba oil and vitamin E. Fast-absorbing formula for face, body, and hands.",
+    "price": 299,
+    "brand": "Nivea",
+    "categorySlug": "beauty"
+  },
+  {
+    "name": "Nivea Men Deep Impact Fresh Roll-On Deodorant",
+    "description": "Antiperspirant roll-on providing reliable all-day freshness. Formulated with black charcoal fragrance.",
+    "price": 199,
+    "brand": "Nivea",
+    "categorySlug": "beauty"
+  },
+  {
+    "name": "Mamaearth Onion Hair Oil for Hair Fall Control",
+    "description": "Nourishing scalp treatment infused with onion seed extracts. Strengthens roots and promotes silky strands.",
+    "price": 419,
+    "brand": "Mamaearth",
+    "categorySlug": "beauty"
+  },
+  {
+    "name": "Mamaearth Ubtan Natural Face Wash 100ml",
+    "description": "Gentle cleansing wash formulated with turmeric and saffron. Cleanses away impurities without drying skin.",
+    "price": 249,
+    "brand": "Mamaearth",
+    "categorySlug": "beauty"
+  },
+  {
+    "name": "Plum Green Tea Alcohol-Free Purifying Toner",
+    "description": "Refreshing alcohol-free toner suited for oily and acne-prone skin. Tightens pores while balancing moisture.",
+    "price": 350,
+    "brand": "Plum",
+    "categorySlug": "beauty"
+  },
+  {
+    "name": "Plum 15 Percent Vitamin C Glow Booster Face Serum",
+    "description": "Antioxidant facial serum crafted to boost skin radiance. Fragrance-free solution for regular morning use.",
+    "price": 675,
+    "brand": "Plum",
+    "categorySlug": "beauty"
+  },
+  {
+    "name": "Maybelline New York Colossal Waterproof Mascara",
+    "description": "Volumizing eye makeup wand designed for bold, defined lashes. Waterproof formula resists smudging throughout the day.",
+    "price": 399,
+    "brand": "Maybelline",
+    "categorySlug": "beauty"
+  },
+  {
+    "name": "Maybelline Fit Me Matte Poreless Liquid Foundation",
+    "description": "Buildable liquid foundation providing natural matte coverage. Matches diverse undertones and refines skin texture.",
+    "price": 549,
+    "brand": "Maybelline",
+    "categorySlug": "beauty"
+  },
+  {
+    "name": "Lakme Absolute Matte Melt Velvet Liquid Lip Color",
+    "description": "Richly pigmented liquid lipstick delivering velvety matte finish. Lightweight texture stays vibrant for hours.",
+    "price": 750,
+    "brand": "Lakme",
+    "categorySlug": "beauty"
+  },
+  {
+    "name": "Lakme Eyeconic Smudge-Proof Kajal Deep Black",
+    "description": "Intense black eye liner pencil designed for long-lasting wear. Dermatologically tested for waterline application.",
+    "price": 185,
+    "brand": "Lakme",
+    "categorySlug": "beauty"
+  },
+  {
+    "name": "Yonex Astrox Attack 9 Badminton Racquet",
+    "description": "Head-heavy graphite racquet designed for steep attacks and smashes. Well-balanced frame for competitive play.",
+    "price": 2490,
+    "brand": "Yonex",
+    "categorySlug": "sports"
+  },
+  {
+    "name": "Yonex Mavis 350 Nylon Shuttlecock Tube",
+    "description": "Durable nylon practice shuttles with accurate flight trajectory. Synthetic cork base ensures consistent rebound.",
+    "price": 999,
+    "brand": "Yonex",
+    "categorySlug": "sports"
+  },
+  {
+    "name": "Nivia Storm Football Match Ball Size 5",
+    "description": "Machine-stitched outdoor soccer ball featuring tough TPU casing. Maintains roundness through rigorous practice sessions.",
+    "price": 499,
+    "brand": "Nivia",
+    "categorySlug": "sports"
+  },
+  {
+    "name": "Nivia Shining Star Outdoor Basketball Size 7",
+    "description": "Deep pebble channel basketball providing excellent grip and bounce. Suited for outdoor court surfaces.",
+    "price": 899,
+    "brand": "Nivia",
+    "categorySlug": "sports"
+  },
+  {
+    "name": "Cosco Championship Heavy Duty Tennis Balls Pack",
+    "description": "Pressurized rubber core tennis balls covered with woven felt. Consistent bounce for tournament and practice matches.",
+    "price": 399,
+    "brand": "Cosco",
+    "categorySlug": "sports"
+  },
+  {
+    "name": "Cosco Tournament Grade Nylon Badminton Net",
+    "description": "Regulation size court net with reinforced white top tape. Weatherproof nylon cord withstands tension.",
+    "price": 650,
+    "brand": "Cosco",
+    "categorySlug": "sports"
+  },
+  {
+    "name": "Decathlon Quechua 20L Outdoor Hiking Backpack",
+    "description": "Lightweight daypack with padded back panels and adjustable straps. Compartments organized for trail essentials.",
+    "price": 999,
+    "brand": "Decathlon",
+    "categorySlug": "sports"
+  },
+  {
+    "name": "Decathlon Domyos 10kg Modular Dumbbell Kit",
+    "description": "Versatile weight training set including cast iron plates and bar. Threaded spinlock collars secure weights safely.",
+    "price": 2999,
+    "brand": "Decathlon",
+    "categorySlug": "sports"
+  },
+  {
+    "name": "Decathlon Kalenji Running Polarized Sport Sunglasses",
+    "description": "Category 3 tinted eyewear offering full UV eye protection. Ergonomic grip keeps frames securely in place during runs.",
+    "price": 1499,
+    "brand": "Decathlon",
+    "categorySlug": "sports"
+  },
+  {
+    "name": "Strauss Anti-Burst Fitness Gym Ball with Pump",
+    "description": "Heavy-duty workout stability ball supporting core balance exercises. Non-slip ribbed texture ensures secure handling.",
+    "price": 849,
+    "brand": "Strauss",
+    "categorySlug": "sports"
+  },
+  {
+    "name": "Strauss TPE Eco-Friendly Anti-Skid Yoga Mat 6mm",
+    "description": "Cushioned floor exercise mat with dual-textured grip surface. Protects knees and joints during stretch routines.",
+    "price": 1299,
+    "brand": "Strauss",
+    "categorySlug": "sports"
+  },
+  {
+    "name": "Strauss Adjustable Heavy Duty Hand Grip Strengthener",
+    "description": "Variable resistance forearm exerciser with ergonomic rubber grips. Dial adjusts tension for progressive training.",
+    "price": 299,
+    "brand": "Strauss",
+    "categorySlug": "sports"
+  },
+  {
+    "name": "Vector X Professional Padded Cricket Batting Gloves",
+    "description": "Protective sportswear gloves featuring multi-section finger padding. Soft leather palm ensures comfortable bat grip.",
+    "price": 1199,
+    "brand": "Vector X",
+    "categorySlug": "sports"
+  },
+  {
+    "name": "Vector X Finger Protection Goalkeeper Gloves",
+    "description": "Durable football goalie gloves equipped with latex grip palms. Elastic wristband provides snug stability.",
+    "price": 899,
+    "brand": "Vector X",
+    "categorySlug": "sports"
+  },
+  {
+    "name": "Yonex Nanoray Light 18i Carbon Fiber Badminton Racquet",
+    "description": "Ultra-lightweight badminton racquet built with high-modulus graphite. Quick swing speed ideal for defensive rallies.",
+    "price": 2190,
+    "brand": "Yonex",
+    "categorySlug": "sports"
+  }
+]
