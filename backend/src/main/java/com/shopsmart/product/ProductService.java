@@ -1,5 +1,7 @@
 package com.shopsmart.product;
 
+import com.shopsmart.category.Category;
+import com.shopsmart.category.CategoryRepository;
 import com.shopsmart.common.BadRequestException;
 import com.shopsmart.common.PageResponse;
 import com.shopsmart.common.ResourceNotFoundException;
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -21,6 +24,7 @@ import java.util.List;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
     private final ProductMapper productMapper;
 
     public PageResponse<ProductSummary> getProducts(
@@ -56,6 +60,60 @@ public class ProductService {
             return productRepository.findDistinctBrandsByCategoryId(categoryId);
         }
         return productRepository.findDistinctBrands();
+    }
+
+    @Transactional
+    public ProductDetail createProduct(ProductRequest request) {
+        Category category = categoryRepository.findById(request.categoryId())
+                .orElseThrow(() -> new BadRequestException("Category not found with id: " + request.categoryId()));
+
+        Product product = Product.builder()
+                .name(request.name())
+                .description(request.description())
+                .price(request.price())
+                .brand(request.brand())
+                .category(category)
+                .stock(request.stock())
+                .imageUrl(request.imageUrl())
+                .avgRating(BigDecimal.ZERO.setScale(2))
+                .ratingCount(0)
+                .viewCount(0L)
+                .purchaseCount(0L)
+                .active(true)
+                .createdAt(Instant.now())
+                .build();
+
+        Product saved = productRepository.save(product);
+        return productMapper.toDetail(saved);
+    }
+
+    @Transactional
+    public ProductDetail updateProduct(Long id, ProductRequest request) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+
+        Category category = categoryRepository.findById(request.categoryId())
+                .orElseThrow(() -> new BadRequestException("Category not found with id: " + request.categoryId()));
+
+        product.setName(request.name());
+        product.setDescription(request.description());
+        product.setPrice(request.price());
+        product.setBrand(request.brand());
+        product.setCategory(category);
+        product.setStock(request.stock());
+        product.setImageUrl(request.imageUrl());
+
+        Product updated = productRepository.save(product);
+        return productMapper.toDetail(updated);
+    }
+
+    @Transactional
+    public void deleteProduct(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+
+        product.setActive(false);
+        productRepository.save(product);
     }
 
     private void validateParams(
