@@ -116,11 +116,10 @@ class SecurityIntegrationTest {
     }
 
     @Test
-    @DisplayName("GET /api/products without token is not 401 (permitted; returns 404 since endpoint unmapped)")
+    @DisplayName("GET /api/products without token is not 401 (permitted; returns 200)")
     void getProductsWithoutToken_isNot401() throws Exception {
         mockMvc.perform(get("/api/products"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.error").value("Not Found"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray());
     }
 }
