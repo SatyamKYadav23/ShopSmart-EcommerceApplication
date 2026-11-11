@@ -466,4 +466,29 @@ class ProductAdminIntegrationTest {
         Product reloaded = productRepository.findById(productId).orElseThrow();
         assertThat(reloaded.isActive()).isFalse();
     }
+
+    @Test
+    @DisplayName("Update product normalizes price scale to 2 decimals when given integer price")
+    void updateProduct_normalizesPriceScaleToTwoDecimals() throws Exception {
+        Product existing = productRepository.findAll().getFirst();
+
+        String payload = """
+                {
+                    "name": "Price Scale Test Product",
+                    "description": "Valid description",
+                    "price": 999,
+                    "brand": "Brand",
+                    "categoryId": %d,
+                    "stock": 10,
+                    "imageUrl": "https://picsum.photos/seed/pricescale/600/600"
+                }
+                """.formatted(existing.getCategory().getId());
+
+        mockMvc.perform(put("/api/products/" + existing.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.price").value(999.00));
+    }
 }

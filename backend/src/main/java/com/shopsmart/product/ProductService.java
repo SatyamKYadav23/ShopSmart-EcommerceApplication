@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.List;
 
@@ -67,10 +68,12 @@ public class ProductService {
         Category category = categoryRepository.findById(request.categoryId())
                 .orElseThrow(() -> new BadRequestException("Category not found with id: " + request.categoryId()));
 
+        BigDecimal normalizedPrice = request.price().setScale(2, RoundingMode.HALF_UP);
+
         Product product = Product.builder()
                 .name(request.name())
                 .description(request.description())
-                .price(request.price())
+                .price(normalizedPrice)
                 .brand(request.brand())
                 .category(category)
                 .stock(request.stock())
@@ -95,9 +98,11 @@ public class ProductService {
         Category category = categoryRepository.findById(request.categoryId())
                 .orElseThrow(() -> new BadRequestException("Category not found with id: " + request.categoryId()));
 
+        BigDecimal normalizedPrice = request.price().setScale(2, RoundingMode.HALF_UP);
+
         product.setName(request.name());
         product.setDescription(request.description());
-        product.setPrice(request.price());
+        product.setPrice(normalizedPrice);
         product.setBrand(request.brand());
         product.setCategory(category);
         product.setStock(request.stock());
