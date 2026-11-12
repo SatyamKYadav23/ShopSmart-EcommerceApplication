@@ -133,8 +133,20 @@ Authorization:
 | PUT 🔒 | /reviews/{id} | `{rating,comment}` | own review only |
 
 ## 8. Events 🔒
-| POST | /events | `{productId, type}` type ∈ VIEW, WISHLIST, CART | 202 Accepted |
-PURCHASE events are created server-side during order placement. VIEW events from the same user+product within 30 minutes are de-duplicated.
+| Method | Path | Body | Response |
+|---|---|---|---|
+| POST 🔒 | /events | `TrackEventRequest` `{productId, type}` | 202 Accepted (empty body) |
+
+Rules:
+- Requires authentication (anonymous callers and invalid tokens return 401; guests are not tracked).
+- `TrackEventRequest` validation:
+  - `productId`: @NotNull, must exist and be active (otherwise 404).
+  - `type`: @NotNull, must match `VIEW|WISHLIST|CART` (returns 400 with fieldErrors entry for "type").
+  - `PURCHASE` is rejected with 400 (PURCHASE events are created only by the server when an order is placed).
+- Event handling:
+  - `VIEW`: 30-minute deduplication window per user and product. If the user already has a VIEW event for the same product created within the last 30 minutes, do nothing (no new event row and no counter change), returning 202. Otherwise, inserts the event and atomically increments `products.view_count` by 1.
+  - `WISHLIST` and `CART`: insert the event row only; product counters are not modified.
+  - Always returns 202 Accepted with an empty response body.
 
 ## 9. Recommendations
 | GET (public; personalized if token present) | /recommendations/home | – | HomeRecommendations |
