@@ -71,13 +71,31 @@ Rules:
 - Unauthenticated requests return 401.
 
 ## 6. Orders
-| POST 🔒 | /orders | `{paymentMethod, shippingName, shippingPhone, shippingAddress}` | 201 OrderDetail (from cart, clears cart) |
+| Method | Path | Body | Response |
+|---|---|---|---|
+| POST 🔒 | /orders | `PlaceOrderRequest` `{paymentMethod, shippingName, shippingPhone, shippingAddress}` | 201 OrderDetail (from cart, clears cart) |
 | GET 🔒 | /orders | page,size | PageResponse<OrderSummary> |
-| GET 🔒 | /orders/{id} | – | OrderDetail (own orders only) |
+| GET 🔒 | /orders/{id} | – | 200 OrderDetail (own orders only) |
 | POST 🔒 | /orders/{id}/cancel | – | OrderDetail (only if PLACED; restores stock) |
 | GET 🛡 | /admin/orders | status,page,size | PageResponse<OrderSummary> |
 | PUT 🛡 | /admin/orders/{id}/status | `{status}` | OrderDetail |
-OrderSummary: `{id,status,totalAmount,itemCount,createdAt}`. OrderDetail: summary + items `[{productId,name,imageUrl,quantity,unitPrice}]` + shipping + paymentMethod.
+
+OrderSummary: `{id,status,totalAmount,itemCount,createdAt}`.
+OrderDetail: `{id,status,totalAmount,itemCount,createdAt,paymentMethod,shippingName,shippingPhone,shippingAddress,items:[{productId,name,imageUrl,quantity,unitPrice}]}`.
+
+PlaceOrderRequest validation:
+- `paymentMethod`: required, must match `COD|DUMMY_CARD` (returns 400 with fieldErrors entry for paymentMethod). No card data is accepted or stored.
+- `shippingName`: @NotBlank, max 100 characters.
+- `shippingPhone`: @NotBlank, optional leading `+` followed by 7-15 digits, spaces and hyphens allowed, max 20 characters.
+- `shippingAddress`: @NotBlank, min 10 and max 400 characters.
+
+Order placement rules:
+- Loads user's active cart lines in ascending product-id order and locks products with PESSIMISTIC_WRITE. Inactive cart lines are ignored.
+- If no usable lines remain in cart: returns 400 with message "Cart is empty".
+- If any line quantity exceeds available stock: returns 409 Conflict with message "Insufficient stock for '<product name>' (available N)". No changes are saved (atomic rollback).
+- On success: decrements stock by quantity, increments purchase_count by quantity, creates order (status PLACED) and order items with unit_price snapshot, records one PURCHASE UserEvent per line, and deletes all user's cart lines (including inactive ones). Returns 201 OrderDetail.
+- GET /orders/{id}: returns 200 OrderDetail for the caller's own order. Any other user's order (including admin) and unknown ids return 404.
+- Unauthenticated requests return 401.
 
 ## 7. Reviews
 | GET | /products/{id}/reviews | page,size | PageResponse<Review> `{id,userName,rating,comment,createdAt}` |
