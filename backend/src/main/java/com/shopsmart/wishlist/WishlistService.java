@@ -7,11 +7,9 @@ import com.shopsmart.product.ProductRepository;
 import com.shopsmart.product.ProductSummary;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -44,6 +42,7 @@ public class WishlistService {
                 .toList();
     }
 
+    @Transactional
     public WishlistAddResult addToWishlist(Long userId, Long productId) {
         Product product = productRepository.findById(productId)
                 .filter(Product::isActive)
@@ -54,18 +53,8 @@ public class WishlistService {
             return new WishlistAddResult(productMapper.toSummary(product), false);
         }
 
-        try {
-            WishlistItem item = WishlistItem.builder()
-                    .userId(userId)
-                    .product(product)
-                    .addedAt(Instant.now())
-                    .build();
-            wishlistItemRepository.saveAndFlush(item);
-            return new WishlistAddResult(productMapper.toSummary(product), true);
-        } catch (DataIntegrityViolationException e) {
-            log.info("Wishlist item unique constraint violation for user {} and product {}, treating as already added", userId, productId);
-            return new WishlistAddResult(productMapper.toSummary(product), false);
-        }
+        int inserted = wishlistItemRepository.insertIgnoreConflict(userId, productId);
+        return new WishlistAddResult(productMapper.toSummary(product), inserted > 0);
     }
 
     @Transactional

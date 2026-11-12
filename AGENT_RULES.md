@@ -19,6 +19,7 @@ You are building ShopSmart. Read `README.md` and the relevant file in `docs/` be
 - Money is `NUMERIC(10,2)` / `BigDecimal`. Timestamps are `TIMESTAMPTZ` / `Instant`.
 - Write unit tests for services and `@WebMvcTest`/integration tests for key controllers. Recommendation scoring MUST have unit tests.
 - Use constructor injection, Lombok allowed, no field injection.
+- Service methods that return DTOs must be @Transactional and build the DTO inside the transaction, because open-in-view is off. Every new endpoint needs at least one test that runs WITHOUT a surrounding test transaction.
 
 ## Frontend (React)
 - Vite + JavaScript, functional components and hooks only.
