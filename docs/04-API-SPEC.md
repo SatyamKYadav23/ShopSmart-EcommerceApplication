@@ -46,12 +46,29 @@ ProductRequest: `{name,description,price,brand,categoryId,stock,imageUrl}`
 | PUT | /cart/items/{itemId} | `{quantity}` | cart |
 | DELETE | /cart/items/{itemId} | – | cart |
 | DELETE | /cart | – | 204 |
-Rules: quantity 1..stock, else 400.
+Rules:
+- Every endpoint returns 200 with the full updated cart, except DELETE /api/cart which returns 204.
+- `itemCount` is the total quantity across all active lines (not the number of lines).
+- `lineTotal` = price × quantity and `subtotal` = sum of lineTotals, both formatted to scale 2.
+- Lines of inactive products are left out of GET /cart and totals (do not delete them in a GET).
+- DELETE /api/cart removes all user's lines, including hidden inactive ones.
+- Another user's item id returns 404 (never reveal other users' items).
+- Quantity must be 1..stock: stock 0 returns 400 with message "Out of stock"; quantity above available stock returns 400 with message "Only N left in stock".
+- Unique (user_id, product_id) race is handled by retrying once inside the service.
+- Unauthenticated requests return 401.
 
 ## 5. Wishlist 🔒
-| GET | /wishlist | – | `[ProductSummary]` |
-| POST | /wishlist/{productId} | – | 201 |
+| GET | /wishlist | – | 200 `[ProductSummary]` |
+| GET | /wishlist/ids | – | 200 `[number]` |
+| POST | /wishlist/{productId} | – | 201 ProductSummary (newly added) / 200 ProductSummary (already in wishlist) |
 | DELETE | /wishlist/{productId} | – | 204 |
+Rules:
+- Wishlist belongs to the authenticated user in the principal.
+- GET /wishlist returns a JSON array of ProductSummary, most recently added first (addedAt desc, id desc). Products that are inactive are left out. Not paginated.
+- GET /wishlist/ids returns a JSON array of product ids (numbers), same order and same inactive filtering.
+- POST /api/wishlist/{productId}: product must exist and be active, otherwise 404. If newly added returns 201; if already in user's wishlist returns 200 and creates nothing (idempotent). Both return ProductSummary. Unique (user_id, product_id) race is handled by treating constraint violation as "already added".
+- DELETE /api/wishlist/{productId}: always returns 204 for an authenticated user (idempotent: removing something not present or unknown product id returns 204). Only caller's own row is ever removed.
+- Unauthenticated requests return 401.
 
 ## 6. Orders
 | POST 🔒 | /orders | `{paymentMethod, shippingName, shippingPhone, shippingAddress}` | 201 OrderDetail (from cart, clears cart) |
