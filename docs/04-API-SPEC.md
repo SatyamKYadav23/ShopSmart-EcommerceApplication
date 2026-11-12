@@ -74,20 +74,29 @@ Rules:
 | Method | Path | Body | Response |
 |---|---|---|---|
 | POST 🔒 | /orders | `PlaceOrderRequest` `{paymentMethod, shippingName, shippingPhone, shippingAddress}` | 201 OrderDetail (from cart, clears cart) |
-| GET 🔒 | /orders | page,size | PageResponse<OrderSummary> |
+| GET 🔒 | /orders | page,size | PageResponse<OrderSummary> (own orders only) |
 | GET 🔒 | /orders/{id} | – | 200 OrderDetail (own orders only) |
-| POST 🔒 | /orders/{id}/cancel | – | OrderDetail (only if PLACED; restores stock) |
-| GET 🛡 | /admin/orders | status,page,size | PageResponse<OrderSummary> |
-| PUT 🛡 | /admin/orders/{id}/status | `{status}` | OrderDetail |
+| POST 🔒 | /orders/{id}/cancel | – | 200 OrderDetail (only if PLACED; restores stock) |
+| GET 🛡 | /admin/orders | status,page,size | PageResponse<AdminOrderSummary> (all users) |
+| GET 🛡 | /admin/orders/{id} | – | 200 OrderDetail (any order) |
+| PUT 🛡 | /admin/orders/{id}/status | `UpdateOrderStatusRequest` `{status}` | 200 OrderDetail |
 
-OrderSummary: `{id,status,totalAmount,itemCount,createdAt}`.
-OrderDetail: `{id,status,totalAmount,itemCount,createdAt,paymentMethod,shippingName,shippingPhone,shippingAddress,items:[{productId,name,imageUrl,quantity,unitPrice}]}`.
+DTOs:
+- OrderSummary: `{id,status,totalAmount,itemCount,createdAt}`.
+- AdminOrderSummary: `{id,status,totalAmount,itemCount,createdAt,customerName,customerEmail}`.
+- OrderDetail: `{id,status,totalAmount,itemCount,createdAt,paymentMethod,shippingName,shippingPhone,shippingAddress,items:[{productId,name,imageUrl,quantity,unitPrice}]}`.
+- UpdateOrderStatusRequest: `{status}` validated with `@NotNull` and `@Pattern(regexp = "^(PLACED|SHIPPED|DELIVERED|CANCELLED)$")`.
 
-PlaceOrderRequest validation:
-- `paymentMethod`: required, must match `COD|DUMMY_CARD` (returns 400 with fieldErrors entry for paymentMethod). No card data is accepted or stored.
-- `shippingName`: @NotBlank, max 100 characters.
-- `shippingPhone`: @NotBlank, optional leading `+` followed by 7-15 digits, spaces and hyphens allowed, max 20 characters.
-- `shippingAddress`: @NotBlank, min 10 and max 400 characters.
+Validation & Pagination:
+- `page`: default 0, page < 0 returns 400 with message "Page index must not be negative".
+- `size`: default 10, size not in 1..50 returns 400 with message "Page size must be between 1 and 50".
+- Sorting: newest first (`createdAt desc, id desc`).
+- Admin `status` query filter: optional; unknown status value returns 400 with message "Invalid status: <status>".
+- `PlaceOrderRequest` validation:
+  - `paymentMethod`: required, must match `COD|DUMMY_CARD` (returns 400 with fieldErrors entry for paymentMethod). No card data is accepted or stored.
+  - `shippingName`: @NotBlank, max 100 characters.
+  - `shippingPhone`: @NotBlank, optional leading `+` followed by 7-15 digits, spaces and hyphens allowed, max 20 characters.
+  - `shippingAddress`: @NotBlank, min 10 and max 400 characters.
 
 Order placement rules:
 - Loads user's active cart lines in ascending product-id order and locks products with PESSIMISTIC_WRITE. Inactive cart lines are ignored.
@@ -95,7 +104,28 @@ Order placement rules:
 - If any line quantity exceeds available stock: returns 409 Conflict with message "Insufficient stock for '<product name>' (available N)". No changes are saved (atomic rollback).
 - On success: decrements stock by quantity, increments purchase_count by quantity, creates order (status PLACED) and order items with unit_price snapshot, records one PURCHASE UserEvent per line, and deletes all user's cart lines (including inactive ones). Returns 201 OrderDetail.
 - GET /orders/{id}: returns 200 OrderDetail for the caller's own order. Any other user's order (including admin) and unknown ids return 404.
-- Unauthenticated requests return 401.
+
+Cancellation rules (customer & admin PLACED -> CANCELLED):
+- Customer cancel (`POST /orders/{id}/cancel`): only caller's own order (anyone else's, admins included, returns 404). Only a PLACED order can be cancelled; any other status returns 409 "Order can no longer be cancelled".
+- Shared cancellation execution:
+  - Locks the order row first (PESSIMISTIC_WRITE) and re-checks status == PLACED.
+  - Locks products in ascending ID order (PESSIMISTIC_WRITE).
+  - For each order item, adds quantity back to stock and subtracts quantity from purchase_count (never below 0).
+  - Sets order status to CANCELLED.
+  - Existing PURCHASE events remain in place.
+  - Concurrent cancellation requests on the same order result in exactly one 200 and one 409 (stock restored exactly once).
+
+Admin status transitions:
+- Allowed transitions ONLY:
+  - `PLACED -> SHIPPED`
+  - `SHIPPED -> DELIVERED`
+  - `PLACED -> CANCELLED` (triggers shared cancellation logic, restoring stock)
+- Any other transition (including setting the same status again) returns 409 Conflict with message "Invalid status transition from X to Y".
+- Unknown status value returns 400; missing order returns 404.
+
+Authorization:
+- Customer order endpoints (/api/orders/**) require authentication (anonymous 401).
+- Admin endpoints (/api/admin/orders/**) require ADMIN role (anonymous 401, customer 403).
 
 ## 7. Reviews
 | GET | /products/{id}/reviews | page,size | PageResponse<Review> `{id,userName,rating,comment,createdAt}` |

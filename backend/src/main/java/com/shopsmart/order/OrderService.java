@@ -4,24 +4,29 @@ import com.shopsmart.cart.CartItem;
 import com.shopsmart.cart.CartItemRepository;
 import com.shopsmart.common.BadRequestException;
 import com.shopsmart.common.ConflictException;
+import com.shopsmart.common.PageResponse;
 import com.shopsmart.common.ResourceNotFoundException;
 import com.shopsmart.event.EventType;
 import com.shopsmart.event.UserEvent;
 import com.shopsmart.event.UserEventRepository;
 import com.shopsmart.product.Product;
 import com.shopsmart.product.ProductRepository;
+import com.shopsmart.user.UserRepository;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -30,9 +35,11 @@ import java.util.List;
 public class OrderService {
 
     private final OrderRepository orderRepository;
+    private final OrderItemRepository orderItemRepository;
     private final CartItemRepository cartItemRepository;
     private final ProductRepository productRepository;
     private final UserEventRepository userEventRepository;
+    private final UserRepository userRepository;
     private final EntityManager entityManager;
 
     @Transactional
@@ -85,6 +92,7 @@ public class OrderService {
         PaymentMethod paymentMethod = PaymentMethod.valueOf(request.paymentMethod());
         Order order = Order.builder()
                 .userId(userId)
+                .user(userRepository.getReferenceById(userId))
                 .status(OrderStatus.PLACED)
                 .totalAmount(totalAmount)
                 .paymentMethod(paymentMethod)
@@ -127,6 +135,163 @@ public class OrderService {
         Order order = orderRepository.findByIdAndUserId(orderId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
         return toDetail(order);
+    }
+
+    public PageResponse<OrderSummary> getOrders(Long userId, int page, int size) {
+        validatePaging(page, size);
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
+        Page<Order> orderPage = orderRepository.findByUserId(userId, pageable);
+
+        List<Long> orderIds = orderPage.getContent().stream().map(Order::getId).toList();
+        Map<Long, Integer> itemCounts = getItemCountsForOrders(orderIds);
+
+        List<OrderSummary> summaries = orderPage.getContent().stream()
+                .map(o -> new OrderSummary(
+                        o.getId(),
+                        o.getStatus(),
+                        o.getTotalAmount().setScale(2, RoundingMode.HALF_UP),
+                        itemCounts.getOrDefault(o.getId(), 0),
+                        o.getCreatedAt()
+                ))
+                .toList();
+
+        Page<OrderSummary> summaryPage = new PageImpl<>(summaries, pageable, orderPage.getTotalElements());
+        return PageResponse.from(summaryPage);
+    }
+
+    @Transactional
+    public OrderDetail cancelOrder(Long userId, Long orderId) {
+        Order order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
+        entityManager.refresh(order);
+
+        if (!order.getUserId().equals(userId)) {
+            throw new ResourceNotFoundException("Order not found with id: " + orderId);
+        }
+
+        if (order.getStatus() != OrderStatus.PLACED) {
+            throw new ConflictException("Order can no longer be cancelled");
+        }
+
+        executeCancellation(order);
+        return toDetail(order);
+    }
+
+    public PageResponse<AdminOrderSummary> getAdminOrders(String status, int page, int size) {
+        validatePaging(page, size);
+
+        OrderStatus orderStatus = null;
+        if (status != null && !status.isBlank()) {
+            try {
+                orderStatus = OrderStatus.valueOf(status.trim().toUpperCase());
+            } catch (IllegalArgumentException e) {
+                throw new BadRequestException("Invalid status: " + status);
+            }
+        }
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
+        Page<Order> orderPage = (orderStatus != null)
+                ? orderRepository.findByStatus(orderStatus, pageable)
+                : orderRepository.findAllWithUser(pageable);
+
+        List<Long> orderIds = orderPage.getContent().stream().map(Order::getId).toList();
+        Map<Long, Integer> itemCounts = getItemCountsForOrders(orderIds);
+
+        List<AdminOrderSummary> summaries = orderPage.getContent().stream()
+                .map(o -> new AdminOrderSummary(
+                        o.getId(),
+                        o.getStatus(),
+                        o.getTotalAmount().setScale(2, RoundingMode.HALF_UP),
+                        itemCounts.getOrDefault(o.getId(), 0),
+                        o.getCreatedAt(),
+                        o.getUser() != null ? o.getUser().getName() : o.getShippingName(),
+                        o.getUser() != null ? o.getUser().getEmail() : ""
+                ))
+                .toList();
+
+        Page<AdminOrderSummary> summaryPage = new PageImpl<>(summaries, pageable, orderPage.getTotalElements());
+        return PageResponse.from(summaryPage);
+    }
+
+    public OrderDetail getAdminOrder(Long orderId) {
+        Order order = orderRepository.findByIdWithItems(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
+        return toDetail(order);
+    }
+
+    @Transactional
+    public OrderDetail updateOrderStatus(Long orderId, UpdateOrderStatusRequest request) {
+        Order order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
+        entityManager.refresh(order);
+
+        OrderStatus current = order.getStatus();
+        OrderStatus target;
+        try {
+            target = OrderStatus.valueOf(request.status().trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new BadRequestException("Invalid status: " + request.status());
+        }
+
+        if (current == OrderStatus.PLACED && target == OrderStatus.SHIPPED) {
+            order.setStatus(OrderStatus.SHIPPED);
+            orderRepository.save(order);
+        } else if (current == OrderStatus.SHIPPED && target == OrderStatus.DELIVERED) {
+            order.setStatus(OrderStatus.DELIVERED);
+            orderRepository.save(order);
+        } else if (current == OrderStatus.PLACED && target == OrderStatus.CANCELLED) {
+            executeCancellation(order);
+        } else {
+            throw new ConflictException("Invalid status transition from " + current + " to " + target);
+        }
+
+        return toDetail(order);
+    }
+
+    private void executeCancellation(Order order) {
+        List<OrderItem> items = order.getItems();
+        List<OrderItem> sortedItems = items.stream()
+                .sorted(Comparator.comparing(item -> item.getProduct().getId()))
+                .toList();
+
+        for (OrderItem item : sortedItems) {
+            Long productId = item.getProduct().getId();
+            Product product = productRepository.findByIdForUpdate(productId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + productId));
+            entityManager.refresh(product);
+
+            product.setStock(product.getStock() + item.getQuantity());
+            long newPurchaseCount = Math.max(0L, product.getPurchaseCount() - item.getQuantity());
+            product.setPurchaseCount(newPurchaseCount);
+            productRepository.save(product);
+        }
+
+        order.setStatus(OrderStatus.CANCELLED);
+        orderRepository.save(order);
+    }
+
+    private Map<Long, Integer> getItemCountsForOrders(List<Long> orderIds) {
+        if (orderIds == null || orderIds.isEmpty()) {
+            return Map.of();
+        }
+        List<Object[]> results = orderItemRepository.countItemsByOrderIds(orderIds);
+        Map<Long, Integer> map = new HashMap<>();
+        for (Object[] row : results) {
+            Long orderId = (Long) row[0];
+            int count = ((Number) row[1]).intValue();
+            map.put(orderId, count);
+        }
+        return map;
+    }
+
+    private void validatePaging(int page, int size) {
+        if (page < 0) {
+            throw new BadRequestException("Page index must not be negative");
+        }
+        if (size < 1 || size > 50) {
+            throw new BadRequestException("Page size must be between 1 and 50");
+        }
     }
 
     private OrderDetail toDetail(Order order) {
