@@ -104,8 +104,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> handleDataIntegrityViolation(DataIntegrityViolationException ex, HttpServletRequest request) {
+        String message = "Data conflict";
+        if (request.getRequestURI() != null && request.getRequestURI().contains("/reviews")) {
+            message = "You have already reviewed this product";
+        }
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(buildError(HttpStatus.CONFLICT, "Data conflict", request, null));
+                .body(buildError(HttpStatus.CONFLICT, message, request, null));
     }
 
     @ExceptionHandler(AccessDeniedException.class)

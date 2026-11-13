@@ -36,6 +36,16 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
     @Query("UPDATE Product p SET p.viewCount = p.viewCount + 1 WHERE p.id = :id")
     int incrementViewCount(@Param("id") Long id);
 
+    boolean existsByIdAndActiveTrue(Long id);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "UPDATE products SET avg_rating = ROUND((avg_rating * rating_count + :r) / (rating_count + 1), 2), rating_count = rating_count + 1 WHERE id = :id", nativeQuery = true)
+    int updateRatingOnCreate(@Param("id") Long id, @Param("r") java.math.BigDecimal r);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "UPDATE products SET avg_rating = ROUND((avg_rating * rating_count - :old + :new) / rating_count, 2) WHERE id = :id AND rating_count > 0", nativeQuery = true)
+    int updateRatingOnUpdate(@Param("id") Long id, @Param("old") java.math.BigDecimal oldRating, @Param("new") java.math.BigDecimal newRating);
+
     @Query("SELECT p.brand FROM Product p WHERE p.active = true AND p.brand IS NOT NULL AND TRIM(p.brand) != '' GROUP BY p.brand ORDER BY LOWER(p.brand) ASC")
     List<String> findDistinctBrands();
 

@@ -128,9 +128,35 @@ Authorization:
 - Admin endpoints (/api/admin/orders/**) require ADMIN role (anonymous 401, customer 403).
 
 ## 7. Reviews
-| GET | /products/{id}/reviews | page,size | PageResponse<Review> `{id,userName,rating,comment,createdAt}` |
-| POST 🔒 | /products/{id}/reviews | `{rating,comment}` | 201 (409 if already reviewed) |
-| PUT 🔒 | /reviews/{id} | `{rating,comment}` | own review only |
+| Method | Path | Body / Query | Response |
+|---|---|---|---|
+| GET | /products/{id}/reviews | `page` (default 0), `size` (default 10, range 1..50) | `PageResponse<ReviewResponse>` `{content: [{id, userName, rating, comment, createdAt}], ...}` |
+| POST 🔒 | /products/{id}/reviews | `ReviewRequest` `{rating, comment}` | 201 Created `ReviewResponse` (409 if already reviewed) |
+| PUT 🔒 | /reviews/{id} | `ReviewRequest` `{rating, comment}` | 200 OK `ReviewResponse` (own review only) |
+
+Rules:
+- Authorization:
+  - `GET /api/products/{id}/reviews` is public (no auth token required).
+  - `POST /api/products/{id}/reviews` and `PUT /api/reviews/{id}` require authentication (anonymous callers return 401).
+- `ReviewRequest` validation:
+  - `rating`: @NotNull, @Min(1), @Max(5) (returns 400 for 0, 6, or null).
+  - `comment`: optional, @Size(max = 1000), trimmed on input; blank or whitespace-only becomes `null`.
+- Query parameter validation for `GET /api/products/{id}/reviews`:
+  - `page` must be >= 0 (returns 400 if page < 0).
+  - `size` must be between 1 and 50 inclusive (returns 400 if size < 1 or size > 50).
+  - Reviews are sorted newest first (`createdAt desc, id desc`).
+- Existence & Access:
+  - For `GET` and `POST` on `/api/products/{id}/reviews`: product must exist and be active (`active = true`); otherwise returns 404.
+  - For `PUT /api/reviews/{id}`: only the original author of the review can edit. Unknown review ID and another user's review ID both return 404.
+- Duplicate check:
+  - A second review by the same user for the same product returns 409 Conflict with message `"You have already reviewed this product"`.
+  - Database unique constraints also map to 409 Conflict with the same message, without altering product counters.
+- Incremental rating maintenance:
+  - Executed inside the same read-write `@Transactional` method using atomic native `@Modifying` queries on the `products` table (review is inserted/updated and flushed first):
+  - On create: `avg_rating = ROUND((avg_rating * rating_count + :r) / (rating_count + 1), 2)`, `rating_count = rating_count + 1`.
+  - On update: `avg_rating = ROUND((avg_rating * rating_count - :old + :new) / rating_count, 2)` (`rating_count` unchanged; skipped if `rating_count` is 0).
+- N+1 prevention:
+  - Listing a page of reviews executes at most 2 SQL statements (count query + page query eagerly joining `user` to fetch reviewer names).
 
 ## 8. Events 🔒
 | Method | Path | Body | Response |
