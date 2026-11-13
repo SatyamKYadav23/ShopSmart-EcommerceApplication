@@ -79,11 +79,28 @@ shopsmart:
     event-weights: { view: 1, wishlist: 3, cart: 4, purchase: 6 }
     weights: { category: 0.40, brand: 0.15, popularity: 0.20, rating: 0.15, recency: 0.10 }
     bayes: { global-mean: 3.5, min-votes: 5 }
+    popularity-purchase-factor: 5
+    recency-half-life-days: 30
+    trending: { popularity: 0.6, rating: 0.4 }
+    similar: { category: 0.5, brand: 0.2, price-band-share: 0.2, price-band: 0.30, rating: 0.1 }
+    candidate-limit: 300
     max-per-category: 4
     home-section-size: 12
+    because-viewed-size: 8
+    similar-size: 8
     exclude-purchased-days: 30
+    exclude-cart: true
+    cache-enabled: true
     cache-ttl-seconds: 120
+    global-cache-ttl-seconds: 300
 ```
+
+Validation constraints:
+- The 5 weights (`category`, `brand`, `popularity`, `rating`, `recency`) must sum to 1.0 (tolerance 0.001).
+- The 2 trending weights (`popularity`, `rating`) must sum to 1.0 (tolerance 0.001).
+- No weight or event weight may be negative.
+- Half-life and lookback days must be > 0.
+- `max-per-category` and all section sizes must be >= 1.
 
 ## 12. Caching
 - Caffeine cache `homeRecs` keyed by `userId`, TTL 120 s; evict that user's entry when a new event is recorded.
