@@ -5,6 +5,7 @@ import com.shopsmart.category.CategoryRepository;
 import com.shopsmart.common.BadRequestException;
 import com.shopsmart.common.PageResponse;
 import com.shopsmart.common.ResourceNotFoundException;
+import com.shopsmart.recommendation.RecommendationCacheEvictor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -27,6 +28,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final ProductMapper productMapper;
+    private final RecommendationCacheEvictor cacheEvictor;
 
     public PageResponse<ProductSummary> getProducts(
             String q,
@@ -87,6 +89,8 @@ public class ProductService {
                 .build();
 
         Product saved = productRepository.save(product);
+        cacheEvictor.evictAllHome();
+        cacheEvictor.evictGlobal();
         return productMapper.toDetail(saved);
     }
 
@@ -109,6 +113,8 @@ public class ProductService {
         product.setImageUrl(request.imageUrl());
 
         Product updated = productRepository.save(product);
+        cacheEvictor.evictAllHome();
+        cacheEvictor.evictGlobal();
         return productMapper.toDetail(updated);
     }
 
@@ -119,6 +125,8 @@ public class ProductService {
 
         product.setActive(false);
         productRepository.save(product);
+        cacheEvictor.evictAllHome();
+        cacheEvictor.evictGlobal();
     }
 
     private void validateParams(

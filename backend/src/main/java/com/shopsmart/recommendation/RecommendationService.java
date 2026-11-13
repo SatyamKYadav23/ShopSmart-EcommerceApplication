@@ -12,6 +12,7 @@ import com.shopsmart.product.Product;
 import com.shopsmart.product.ProductRepository;
 import com.shopsmart.user.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +40,7 @@ public class RecommendationService {
     private final AffinityBuilder affinityBuilder;
     private final Clock clock;
 
+    @Cacheable(value = CacheConfig.GLOBAL_RECS_CACHE, key = "'trending:' + #limit")
     public List<RecommendedProduct> getTrending(int limit) {
         long factor = properties.getPopularityPurchaseFactor();
         long maxPopularityRaw = productRepository.findMaxPopularityRaw(factor);
@@ -49,6 +51,7 @@ public class RecommendationService {
         return computeTrending(candidates, maxPopularityRaw, limit, false, null, 0.0);
     }
 
+    @Cacheable(value = CacheConfig.GLOBAL_RECS_CACHE, key = "'newArrivals:' + #limit")
     public List<RecommendedProduct> getNewArrivals(int limit) {
         List<Product> products = productRepository.findNewArrivals(PageRequest.of(0, limit));
 
@@ -61,6 +64,7 @@ public class RecommendationService {
                 .toList();
     }
 
+    @Cacheable(value = CacheConfig.GLOBAL_RECS_CACHE, key = "'similar:' + #productId + ':' + #limit")
     public List<RecommendedProduct> getSimilar(Long productId, int limit) {
         Product target = productRepository.findById(productId)
                 .filter(Product::isActive)
@@ -122,8 +126,18 @@ public class RecommendationService {
                 .toList();
     }
 
+    @Cacheable(value = CacheConfig.HOME_RECS_CACHE, key = "#userId", condition = "#userId != null")
     public HomeRecommendations getHomeRecommendations(Long userId) {
+        if (userId == null) {
+            return getGuestHomeRecommendations();
+        }
         HomeData data = computeHomeData(userId, false);
+        return new HomeRecommendations(data.personalized(), data.sections());
+    }
+
+    @Cacheable(value = CacheConfig.GLOBAL_RECS_CACHE, key = "'guestHome'")
+    public HomeRecommendations getGuestHomeRecommendations() {
+        HomeData data = computeHomeData(null, false);
         return new HomeRecommendations(data.personalized(), data.sections());
     }
 

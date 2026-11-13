@@ -107,9 +107,32 @@ Validation constraints:
 - Half-life and lookback days must be > 0.
 - `max-per-category` and all section sizes must be >= 1.
 
-## 12. Caching
-- Caffeine cache `homeRecs` keyed by `userId`, TTL 120 s; evict that user's entry when a new event is recorded.
-- Trending and New Arrivals cached globally for 5 minutes.
+## 12. Caching & Eviction
+- Cache manager: Caffeine via `@EnableCaching` in `CacheConfig`. When `shopsmart.recommendation.cache-enabled=false`, a `NoOpCacheManager` is configured so no caching occurs.
+- Caches:
+  - `homeRecs`: maximum size 10,000, `expireAfterWrite` = `cache-ttl-seconds` (default 120s). Caches `HomeRecommendations` for logged-in users keyed by `userId`.
+  - `globalRecs`: maximum size 500, `expireAfterWrite` = `global-cache-ttl-seconds` (default 300s). Caches:
+    - Guest home result: key `'guestHome'`
+    - Trending products: key `'trending:' + limit`
+    - New arrivals: key `'newArrivals:' + limit`
+    - Similar products: key `'similar:' + productId + ':' + limit`
+- Admin explain endpoint (`GET /api/admin/recommendations/users/{userId}`) is NEVER cached and never fills the cache.
+- User isolation: cached recommendations for one user are never served to another user.
+- Eviction triggers (`RecommendationCacheEvictor`):
+| Trigger Method | Operation | Eviction Action |
+|---|---|---|
+| `EventService.track` | Non-deduplicated VIEW, WISHLIST, or CART event inserted | `evictUser(userId)` |
+| `CartService.addItem` | Item added or quantity incremented | `evictUser(userId)` |
+| `CartService.updateItem` | Item quantity updated | `evictUser(userId)` |
+| `CartService.deleteItem` | Item removed from cart | `evictUser(userId)` |
+| `CartService.clearCart` | User cart cleared | `evictUser(userId)` |
+| `OrderService.placeOrder` | Order placed | `evictUser(userId)` |
+| `OrderService.cancelOrder` / `executeCancellation` | Customer cancel or admin cancel to CANCELLED | `evictUser(order.getUserId())` |
+| `ProductService.createProduct` | Product created | `evictAllHome()` & `evictGlobal()` |
+| `ProductService.updateProduct` | Product details / stock / price updated | `evictAllHome()` & `evictGlobal()` |
+| `ProductService.deleteProduct` | Product soft-deleted (deactivated) | `evictAllHome()` & `evictGlobal()` |
+- **afterCommit Rule**:
+  `RecommendationCacheEvictor` checks `TransactionSynchronizationManager.isActualTransactionActive()`. When a transaction is active, eviction is deferred to the `afterCommit` callback of a `TransactionSynchronization`. If a transaction rolls back (e.g. 409 conflict during placeOrder), no cache eviction occurs. When called outside an active transaction, eviction executes immediately.
 
 ## 13. Cold Start
 - Guest or user with zero events: `personalized=false` -> TRENDING + NEW_ARRIVALS only.

@@ -5,6 +5,7 @@ import com.shopsmart.common.ResourceNotFoundException;
 import com.shopsmart.product.Product;
 import com.shopsmart.product.ProductMapper;
 import com.shopsmart.product.ProductRepository;
+import com.shopsmart.recommendation.RecommendationCacheEvictor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -27,6 +28,7 @@ public class CartService {
     private final CartItemRepository cartItemRepository;
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
+    private final RecommendationCacheEvictor cacheEvictor;
 
     public CartResponse getCart(Long userId) {
         List<CartItem> items = cartItemRepository.findByUserIdOrderByAddedAtAscIdAsc(userId);
@@ -100,6 +102,7 @@ public class CartService {
             cartItemRepository.saveAndFlush(newItem);
         }
 
+        cacheEvictor.evictUser(userId);
         return getCart(userId);
     }
 
@@ -120,6 +123,7 @@ public class CartService {
         item.setQuantity(request.quantity());
         cartItemRepository.save(item);
 
+        cacheEvictor.evictUser(userId);
         return getCart(userId);
     }
 
@@ -130,11 +134,13 @@ public class CartService {
 
         cartItemRepository.delete(item);
 
+        cacheEvictor.evictUser(userId);
         return getCart(userId);
     }
 
     @Transactional
     public void clearCart(Long userId) {
         cartItemRepository.deleteByUserId(userId);
+        cacheEvictor.evictUser(userId);
     }
 }

@@ -11,6 +11,7 @@ import com.shopsmart.event.UserEvent;
 import com.shopsmart.event.UserEventRepository;
 import com.shopsmart.product.Product;
 import com.shopsmart.product.ProductRepository;
+import com.shopsmart.recommendation.RecommendationCacheEvictor;
 import com.shopsmart.user.UserRepository;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +42,7 @@ public class OrderService {
     private final UserEventRepository userEventRepository;
     private final UserRepository userRepository;
     private final EntityManager entityManager;
+    private final RecommendationCacheEvictor cacheEvictor;
 
     @Transactional
     public OrderDetail placeOrder(Long userId, PlaceOrderRequest request) {
@@ -127,6 +129,8 @@ public class OrderService {
 
         // g) delete ALL of the user's cart lines (including the hidden inactive ones)
         cartItemRepository.deleteByUserId(userId);
+
+        cacheEvictor.evictUser(userId);
 
         return toDetail(savedOrder);
     }
@@ -269,6 +273,7 @@ public class OrderService {
 
         order.setStatus(OrderStatus.CANCELLED);
         orderRepository.save(order);
+        cacheEvictor.evictUser(order.getUserId());
     }
 
     private Map<Long, Integer> getItemCountsForOrders(List<Long> orderIds) {

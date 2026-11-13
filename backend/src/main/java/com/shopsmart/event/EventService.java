@@ -3,6 +3,7 @@ package com.shopsmart.event;
 import com.shopsmart.common.ResourceNotFoundException;
 import com.shopsmart.product.Product;
 import com.shopsmart.product.ProductRepository;
+import com.shopsmart.recommendation.RecommendationCacheEvictor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ public class EventService {
 
     private final UserEventRepository userEventRepository;
     private final ProductRepository productRepository;
+    private final RecommendationCacheEvictor cacheEvictor;
 
     @Transactional
     public void track(Long userId, TrackEventRequest request) {
@@ -58,5 +60,7 @@ public class EventService {
                     .build();
             userEventRepository.save(event);
         }
+
+        cacheEvictor.evictUser(userId);
     }
 }

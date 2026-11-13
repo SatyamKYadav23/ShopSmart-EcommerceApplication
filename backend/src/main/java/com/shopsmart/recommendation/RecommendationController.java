@@ -23,7 +23,11 @@ public class RecommendationController {
         if (auth != null && auth.getPrincipal() instanceof AuthenticatedUser user) {
             userId = user.id();
         }
-        return recommendationService.getHomeRecommendations(userId);
+        if (userId != null) {
+            return recommendationService.getHomeRecommendations(userId);
+        } else {
+            return recommendationService.getGuestHomeRecommendations();
+        }
     }
 
     @GetMapping("/trending")
