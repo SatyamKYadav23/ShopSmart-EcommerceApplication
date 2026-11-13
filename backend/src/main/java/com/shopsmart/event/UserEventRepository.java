@@ -19,4 +19,11 @@ public interface UserEventRepository extends JpaRepository<UserEvent, Long> {
                               @Param("productId") Long productId,
                               @Param("eventType") EventType eventType,
                               @Param("cutoff") Instant cutoff);
+
+    @Query("SELECT new com.shopsmart.recommendation.AffinityEvent(e.eventType, e.createdAt, p.id, c.id, p.brand, c.name) " +
+           "FROM UserEvent e JOIN e.product p JOIN p.category c " +
+           "WHERE e.userId = :userId AND e.createdAt >= :cutoff " +
+           "ORDER BY e.createdAt DESC")
+    List<com.shopsmart.recommendation.AffinityEvent> findAffinityEvents(@Param("userId") Long userId,
+                                                                       @Param("cutoff") Instant cutoff);
 }

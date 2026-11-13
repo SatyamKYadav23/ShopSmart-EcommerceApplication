@@ -181,10 +181,29 @@ Rules:
 | GET | /recommendations/trending | `limit` (default 12, range 1..50) | `[RecommendedProduct]` |
 | GET | /recommendations/new-arrivals | `limit` (default 12, range 1..50) | `[RecommendedProduct]` |
 | GET | /recommendations/similar/{productId} | `limit` (default 8, range 1..24) | `[RecommendedProduct]` |
+| GET (ADMIN only) | /admin/recommendations/users/{userId} | – | ExplainResponse |
 
 Rules:
-- Authorization: all recommendation endpoints are public; anonymous requests and requests with invalid/garbage tokens proceed without error.
+- Authorization:
+  - `/recommendations/**` endpoints are public; anonymous requests and requests with invalid/garbage tokens proceed without error.
+  - `/admin/recommendations/users/{userId}`: ADMIN only via `@PreAuthorize("hasRole('ADMIN')")`. Anonymous returns 401, non-admin customer returns 403, and unknown userId returns 404.
 - Candidate products: all recommendation lists select exclusively active in-stock products (`active = true AND stock > 0`). Inactive and out-of-stock products are excluded from every recommendation result.
+- `GET /api/recommendations/home`:
+  - Token handling: reads caller from `SecurityContext`. Valid token personalizes for user; absent, expired, or invalid token defaults to guest / cold start (`personalized: false`).
+  - Cold start / guests: sections are exactly `TRENDING` ("Trending Now", 12 items) and `NEW_ARRIVALS` ("New Arrivals", 12 items).
+  - Personalized:
+    - Exclusions: products currently in cart (when `exclude-cart=true`) and products from non-cancelled orders created within the last `exclude-purchased-days` (default 30 days). Cancelled orders and orders older than 30 days are not excluded.
+    - Candidate pool: union of top 300 popularityRaw candidates and all active in-stock products in the user's top 3 categories.
+    - Sections (in order):
+      1. `RECOMMENDED_FOR_YOU` ("Recommended for You"): top 12 candidates sorted by `finalScore desc, popularityScore desc, id asc` with two-pass diversity rule (first pass caps at max 4 items per category; second pass adds next best remaining candidates regardless of category cap to fill section size).
+      2. `BECAUSE_YOU_VIEWED` ("Because you viewed {CategoryName}"): category of user's most recent VIEW or CART event; top 8 candidates by finalScore in that category, excluding the user's 5 most recently viewed distinct products; section omitted entirely if empty.
+      3. `TRENDING` ("Trending Now", 12 items).
+      4. `NEW_ARRIVALS` ("New Arrivals", 12 items).
+    - In normal home response, `breakdown` is null and omitted from JSON.
+- `GET /api/admin/recommendations/users/{userId}`:
+  - Returns `ExplainResponse`: `{ personalized, sections, affinity: { categories: [{id, name, affinity}], brands: [{brand, affinity}] } }`.
+  - Both `categories` and `brands` in `affinity` are ordered by `affinity` descending.
+  - In explain response, every item in every section carries `breakdown` (`ScoreBreakdown`).
 - `GET /api/recommendations/trending`:
   - `limit`: default 12, allowed 1..50 (otherwise 400; non-numeric values also 400).
   - Pre-limits to `candidate-limit` (default 300) candidates with highest `popularityRaw` (ties by `id` ascending).

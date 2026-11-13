@@ -46,21 +46,26 @@ All weights are configurable (see section 11).
 
 ## 7. Candidate Selection & Filters
 - Candidates: active products with `stock > 0`.
-- Exclude products the user **purchased in the last 30 days**.
-- Exclude products currently in the user's cart (optional flag, default true).
-- Pre-limit candidates to top 300 by popularity + the user's top 3 categories to keep it fast.
+- Exclude products the user **purchased in non-cancelled orders created in the last 30 days** (`exclude-purchased-days`). Products from CANCELLED orders or orders older than 30 days are NOT excluded.
+- Exclude products currently in the user's cart (when `exclude-cart=true`).
+- Candidate pool: UNION of the top 300 products by popularityRaw (`candidate-limit`) and every active in-stock product in the user's top 3 categories (`AffinityBuilder.topCategories`).
+- `popularityScore` is normalized by the maximum `popularityRaw` among these candidates.
 
-## 8. Diversity Rule
-After sorting by `finalScore` desc, take items while limiting **max 4 items per category** in a section of 12. Fill remaining slots from the next best.
+## 8. Two-Pass Diversity Rule
+After sorting candidates by `finalScore` desc, then `popularityScore` desc, then `id` asc:
+- **First pass**: greedily take candidates while enforcing a cap of **max 4 items per category** (`max-per-category`) until reaching the section size (12 items).
+- **Second pass**: if fewer than the section size were selected, fill the remaining slots from the next best remaining candidates regardless of category cap.
+- Note: sections may overlap (a product in RECOMMENDED_FOR_YOU may also appear in BECAUSE_YOU_VIEWED, TRENDING, or NEW_ARRIVALS).
 
 ## 9. Sections & Public Endpoints
 | Section / Endpoint | Logic | Default Limit | Allowed Limit | Reason |
 |---|---|---|---|---|
-| RECOMMENDED_FOR_YOU | Top 12 by `finalScore` with diversity rule (personalized users only) | 12 | 1..50 | Reason from section 10 |
-| BECAUSE_YOU_VIEWED | Take the category of the user's most recent VIEW/CART event; top 8 by `finalScore` in that category excluding recently viewed 5 products | 8 | 1..24 | Reason from section 10 |
+| RECOMMENDED_FOR_YOU | Top 12 by `finalScore` with two-pass diversity rule (personalized users only) | 12 | 1..50 | Reason from section 10 |
+| BECAUSE_YOU_VIEWED | Category of user's most recent VIEW or CART event; top 8 by `finalScore` in that category excluding the user's 5 most recently viewed distinct products; omitted if empty | 8 | 1..24 | Reason from section 10 |
 | TRENDING (`/api/recommendations/trending`) | Top 12 by `popularityScore*0.6 + ratingScore*0.4` among top 300 active in-stock candidates | 12 | 1..50 | "Trending right now" |
 | NEW_ARRIVALS (`/api/recommendations/new-arrivals`) | Top 12 newest active in-stock products (`createdAt desc, avgRating desc, id asc`) | 12 | 1..50 | "New arrival" |
 | SIMILAR (`/api/recommendations/similar/{productId}`) | Candidates in same category OR same brand (case-insensitive) excluding the product itself; score = category (+0.5), brand (+0.2), price within ±30% (+0.2), rating (+0.1) | 8 | 1..24 | "More from {Brand}" if brand matches, else "Similar in {Category}" |
+| EXPLAIN (`/api/admin/recommendations/users/{userId}`) | ADMIN only: returns ExplainResponse with personalized sections, affinity breakdown, and component score breakdown on every item | – | – | Exact same scoring formula |
 
 ## 10. Reason Strings (pick the first that applies)
 1. `categoryScore >= 0.6` -> "Popular in {Category} — you browse this often"

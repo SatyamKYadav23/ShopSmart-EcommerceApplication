@@ -14,6 +14,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -71,6 +72,10 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
     List<Product> findSimilarCandidates(@Param("targetId") Long targetId,
                                         @Param("categoryId") Long categoryId,
                                         @Param("brand") String brand);
+
+    @EntityGraph(attributePaths = {"category"})
+    @Query("SELECT p FROM Product p WHERE p.active = true AND p.stock > 0 AND p.category.id IN :categoryIds")
+    List<Product> findCandidatesInCategories(@Param("categoryIds") Collection<Long> categoryIds);
 
     List<Product> findByCategoryId(Long categoryId);
 }

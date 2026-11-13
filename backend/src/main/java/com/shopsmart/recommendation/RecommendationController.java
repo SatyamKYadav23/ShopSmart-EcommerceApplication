@@ -1,7 +1,10 @@
 package com.shopsmart.recommendation;
 
 import com.shopsmart.common.BadRequestException;
+import com.shopsmart.security.AuthenticatedUser;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,6 +15,16 @@ import java.util.List;
 public class RecommendationController {
 
     private final RecommendationService recommendationService;
+
+    @GetMapping("/home")
+    public HomeRecommendations getHomeRecommendations() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        Long userId = null;
+        if (auth != null && auth.getPrincipal() instanceof AuthenticatedUser user) {
+            userId = user.id();
+        }
+        return recommendationService.getHomeRecommendations(userId);
+    }
 
     @GetMapping("/trending")
     public List<RecommendedProduct> getTrending(@RequestParam(defaultValue = "12") int limit) {

@@ -85,7 +85,7 @@ public class ScoreCalculator {
     public String reason(ScoreComponents c, String categoryName, String brand) {
         if (c.category() >= 0.6) {
             String cat = (categoryName != null && !categoryName.trim().isEmpty()) ? categoryName.trim() : "this category";
-            return "Popular in " + cat + " — you browse this often";
+            return "Popular in " + cat + " \u2014 you browse this often";
         }
         if (c.brand() >= 0.6) {
             String b = (brand != null && !brand.trim().isEmpty()) ? brand.trim() : "this brand";

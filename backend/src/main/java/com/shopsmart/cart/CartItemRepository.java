@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface CartItemRepository extends JpaRepository<CartItem, Long> {
@@ -26,4 +27,7 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
     @Modifying
     @Query("DELETE FROM CartItem c WHERE c.userId = :userId")
     void deleteByUserId(@Param("userId") Long userId);
+
+    @Query("SELECT c.product.id FROM CartItem c WHERE c.userId = :userId")
+    Set<Long> findProductIdsByUserId(@Param("userId") Long userId);
 }
