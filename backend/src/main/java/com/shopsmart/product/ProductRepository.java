@@ -54,5 +54,23 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
 
     long countByCategoryId(Long categoryId);
 
+    @Query("SELECT COALESCE(MAX(:factor * p.purchaseCount + p.viewCount), 0L) FROM Product p WHERE p.active = true AND p.stock > 0")
+    long findMaxPopularityRaw(@Param("factor") long factor);
+
+    @EntityGraph(attributePaths = {"category"})
+    @Query("SELECT p FROM Product p WHERE p.active = true AND p.stock > 0 ORDER BY (:factor * p.purchaseCount + p.viewCount) DESC, p.id ASC")
+    List<Product> findTrendingCandidates(@Param("factor") long factor, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"category"})
+    @Query("SELECT p FROM Product p WHERE p.active = true AND p.stock > 0 ORDER BY p.createdAt DESC, p.avgRating DESC, p.id ASC")
+    List<Product> findNewArrivals(Pageable pageable);
+
+    @EntityGraph(attributePaths = {"category"})
+    @Query("SELECT p FROM Product p WHERE p.active = true AND p.stock > 0 AND p.id != :targetId " +
+           "AND (p.category.id = :categoryId OR (p.brand IS NOT NULL AND TRIM(p.brand) != '' AND LOWER(TRIM(p.brand)) = LOWER(TRIM(:brand))))")
+    List<Product> findSimilarCandidates(@Param("targetId") Long targetId,
+                                        @Param("categoryId") Long categoryId,
+                                        @Param("brand") String brand);
+
     List<Product> findByCategoryId(Long categoryId);
 }

@@ -175,10 +175,36 @@ Rules:
   - Always returns 202 Accepted with an empty response body.
 
 ## 9. Recommendations
+| Method | Path | Query / Path Params | Response |
+|---|---|---|---|
 | GET (public; personalized if token present) | /recommendations/home | – | HomeRecommendations |
-| GET | /recommendations/trending?limit=12 | – | `[RecommendedProduct]` |
-| GET | /recommendations/new-arrivals?limit=12 | – | `[RecommendedProduct]` |
-| GET | /recommendations/similar/{productId}?limit=8 | – | `[RecommendedProduct]` |
+| GET | /recommendations/trending | `limit` (default 12, range 1..50) | `[RecommendedProduct]` |
+| GET | /recommendations/new-arrivals | `limit` (default 12, range 1..50) | `[RecommendedProduct]` |
+| GET | /recommendations/similar/{productId} | `limit` (default 8, range 1..24) | `[RecommendedProduct]` |
+
+Rules:
+- Authorization: all recommendation endpoints are public; anonymous requests and requests with invalid/garbage tokens proceed without error.
+- Candidate products: all recommendation lists select exclusively active in-stock products (`active = true AND stock > 0`). Inactive and out-of-stock products are excluded from every recommendation result.
+- `GET /api/recommendations/trending`:
+  - `limit`: default 12, allowed 1..50 (otherwise 400; non-numeric values also 400).
+  - Pre-limits to `candidate-limit` (default 300) candidates with highest `popularityRaw` (ties by `id` ascending).
+  - Normalizes `popularityScore` against maximum `popularityRaw` among all active in-stock candidates.
+  - Score: `trending.popularity * popularityScore + trending.rating * ratingScore`.
+  - Sorted by `score` descending, then `purchaseCount` descending, then `id` ascending, taking `limit`.
+  - Display score: `round(score * 100)`. Reason is always `"Trending right now"`.
+- `GET /api/recommendations/new-arrivals`:
+  - `limit`: default 12, allowed 1..50 (otherwise 400; non-numeric values also 400).
+  - Newest first (`createdAt desc, avgRating desc, id asc`), taking `limit`.
+  - Display score: `displayScore(recencyScore)`. Reason is always `"New arrival"`.
+- `GET /api/recommendations/similar/{productId}`:
+  - `limit`: default 8, allowed 1..24 (otherwise 400; non-numeric values also 400).
+  - 404 if the target product does not exist or is inactive.
+  - Candidates: active in-stock products in the same category OR with the same brand (case-insensitive), excluding the target product itself.
+  - Score: `similar.category * [same category] + similar.brand * [same brand] + similar.price-band-share * [abs(price - target.price) <= target.price * similar.price-band, inclusive] + similar.rating * ratingScore`.
+  - Sorted by `score` descending, then `ratingCount` descending, then `id` ascending, taking `limit`.
+  - Reason: `"More from {Brand}"` when brand matches, otherwise `"Similar in {Category}"`.
+- `RecommendedProduct`: all `ProductSummary` fields + `score` (int 0..100) + `reason` (String) + `breakdown` (`ScoreBreakdown`, nullable and omitted from JSON when null via `@JsonInclude(NON_NULL)`).
+
 HomeRecommendations:
 ```json
 { "personalized": true,
@@ -188,7 +214,6 @@ HomeRecommendations:
     { "key": "TRENDING", "title": "Trending Now", "items": [ ... ] },
     { "key": "NEW_ARRIVALS", "title": "New Arrivals", "items": [ ... ] } ] }
 ```
-RecommendedProduct: ProductSummary + `{score (0-100, rounded), reason}`.
 Guests / cold start: `personalized=false`, only TRENDING and NEW_ARRIVALS.
 
 ## 10. Admin Stats 🛡

@@ -53,14 +53,14 @@ All weights are configurable (see section 11).
 ## 8. Diversity Rule
 After sorting by `finalScore` desc, take items while limiting **max 4 items per category** in a section of 12. Fill remaining slots from the next best.
 
-## 9. Sections
-| Section | Logic |
-|---|---|
-| RECOMMENDED_FOR_YOU | Top 12 by `finalScore` with diversity rule (personalized users only) |
-| BECAUSE_YOU_VIEWED | Take the category of the user's most recent VIEW/CART event; top 8 by `finalScore` in that category excluding recently viewed 5 products |
-| TRENDING | Top 12 by `popularityScore*0.6 + ratingScore*0.4` (store-wide, last-90-day weighting not required) |
-| NEW_ARRIVALS | Top 12 newest active products, tie-break by rating |
-| SIMILAR (product page) | Same category (+0.5), same brand (+0.2), price within ±30% (+0.2), `ratingScore` (+0.1), exclude the product itself |
+## 9. Sections & Public Endpoints
+| Section / Endpoint | Logic | Default Limit | Allowed Limit | Reason |
+|---|---|---|---|---|
+| RECOMMENDED_FOR_YOU | Top 12 by `finalScore` with diversity rule (personalized users only) | 12 | 1..50 | Reason from section 10 |
+| BECAUSE_YOU_VIEWED | Take the category of the user's most recent VIEW/CART event; top 8 by `finalScore` in that category excluding recently viewed 5 products | 8 | 1..24 | Reason from section 10 |
+| TRENDING (`/api/recommendations/trending`) | Top 12 by `popularityScore*0.6 + ratingScore*0.4` among top 300 active in-stock candidates | 12 | 1..50 | "Trending right now" |
+| NEW_ARRIVALS (`/api/recommendations/new-arrivals`) | Top 12 newest active in-stock products (`createdAt desc, avgRating desc, id asc`) | 12 | 1..50 | "New arrival" |
+| SIMILAR (`/api/recommendations/similar/{productId}`) | Candidates in same category OR same brand (case-insensitive) excluding the product itself; score = category (+0.5), brand (+0.2), price within ±30% (+0.2), rating (+0.1) | 8 | 1..24 | "More from {Brand}" if brand matches, else "Similar in {Category}" |
 
 ## 10. Reason Strings (pick the first that applies)
 1. `categoryScore >= 0.6` -> "Popular in {Category} — you browse this often"
