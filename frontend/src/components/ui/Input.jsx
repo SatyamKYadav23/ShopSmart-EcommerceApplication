@@ -1,19 +1,22 @@
-import React, { useId, useState } from 'react';
+import React, { forwardRef, useId, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import cn from '../../utils/cn';
 
-export default function Input({
-  label,
-  id,
-  error,
-  hint,
-  leftIcon,
-  required = false,
-  type = 'text',
-  className = '',
-  disabled = false,
-  ...rest
-}) {
+const Input = forwardRef(function Input(
+  {
+    label,
+    id,
+    error,
+    hint,
+    leftIcon,
+    required = false,
+    type = 'text',
+    className = '',
+    disabled = false,
+    ...rest
+  },
+  ref
+) {
   const generatedId = useId();
   const inputId = id || generatedId;
   const hintId = `${inputId}-hint`;
@@ -23,7 +26,6 @@ export default function Input({
   const [showPassword, setShowPassword] = useState(false);
 
   const effectiveType = isPassword ? (showPassword ? 'text' : 'password') : type;
-
   const describedBy = error ? errorId : hint ? hintId : undefined;
 
   return (
@@ -50,6 +52,7 @@ export default function Input({
         )}
 
         <input
+          ref={ref}
           id={inputId}
           type={effectiveType}
           disabled={disabled}
@@ -95,4 +98,6 @@ export default function Input({
       ) : null}
     </div>
   );
-}
+});
+
+export default Input;

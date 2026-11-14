@@ -5,6 +5,7 @@ import React, {
   useEffect,
   useRef,
   useCallback,
+  useMemo,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
@@ -117,11 +118,14 @@ export function ToastProvider({ children }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const toastApi = {
-    success: (msg) => addToast('success', msg),
-    error: (msg) => addToast('error', msg),
-    info: (msg) => addToast('info', msg),
-  };
+  const toastApi = useMemo(
+    () => ({
+      success: (msg) => addToast('success', msg),
+      error: (msg) => addToast('error', msg),
+      info: (msg) => addToast('info', msg),
+    }),
+    [addToast]
+  );
 
   return (
     <ToastContext.Provider value={toastApi}>

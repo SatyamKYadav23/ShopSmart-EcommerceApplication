@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { ShoppingBag, RefreshCw, CheckCircle2, AlertCircle } from 'lucide-react';
+import { ShoppingBag, RefreshCw, CheckCircle2, AlertCircle, LogOut } from 'lucide-react';
 import { getPing } from '../api/health';
+import { useAuth } from '../context/AuthContext';
+import Button from '../components/ui/Button';
 
 export default function Home() {
   const [status, setStatus] = useState('loading'); // 'loading' | 'success' | 'error'
   const [apiData, setApiData] = useState(null);
+  const { user, isAuthenticated, logout } = useAuth();
 
   const checkHealth = useCallback(async () => {
     setStatus('loading');
@@ -51,6 +54,42 @@ export default function Home() {
           </p>
         </div>
 
+        {/* Auth status block */}
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+          {isAuthenticated && user ? (
+            <div className="space-y-4">
+              <p className="text-sm font-medium text-slate-800">
+                Signed in as <span className="font-semibold text-slate-900">{user.name}</span> ({user.role})
+              </p>
+              <div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  leftIcon={<LogOut className="w-4 h-4" />}
+                  onClick={logout}
+                >
+                  Logout
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <p className="text-sm text-slate-600">
+                You are browsing as a guest
+              </p>
+              <div className="flex items-center justify-center gap-3">
+                <Button to="/login" variant="primary" size="sm">
+                  Sign in
+                </Button>
+                <Button to="/register" variant="secondary" size="sm">
+                  Register
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* API Connection Status */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col items-center justify-center min-h-[120px]">
           {status === 'loading' && (
             <div className="flex items-center justify-center space-x-2.5 text-slate-600 animate-pulse">

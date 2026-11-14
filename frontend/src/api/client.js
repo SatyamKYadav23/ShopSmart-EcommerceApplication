@@ -22,8 +22,22 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    const config = error?.config;
+    const url = config?.url || '';
+    const authHeader = config?.headers
+      ? typeof config.headers.get === 'function'
+        ? config.headers.get('Authorization') || config.headers.get('authorization')
+        : config.headers.Authorization || config.headers.authorization
+      : null;
+    const hasAuthHeader = Boolean(authHeader);
+    const isAuthEndpoint =
+      url.includes('/auth/login') || url.includes('/auth/register');
+
+    if (error?.response?.status === 401 && hasAuthHeader && !isAuthEndpoint) {
       localStorage.removeItem(TOKEN_KEY);
+      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('auth:unauthorized'));
+      }
     }
     return Promise.reject(error);
   }
