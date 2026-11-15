@@ -4,6 +4,7 @@ import AppLayout from './components/layout/AppLayout';
 import Home from './pages/Home';
 import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
+import Cart from './pages/Cart';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import PlaceholderPage from './pages/PlaceholderPage';
@@ -31,10 +32,7 @@ export default function AppRoutes() {
 
         {/* Protected customer routes */}
         <Route element={<ProtectedRoute />}>
-          <Route
-            path="/cart"
-            element={<PlaceholderPage title="Cart" phase="Phase 9" />}
-          />
+          <Route path="/cart" element={<Cart />} />
           <Route
             path="/checkout"
             element={<PlaceholderPage title="Checkout" phase="Phase 9" />}

@@ -33,6 +33,7 @@ export function useCart() {
 export function CartProvider({ children }) {
   const [cart, setCart] = useState(EMPTY_CART);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
   const { isAuthenticated } = useAuth();
   const [prevAuth, setPrevAuth] = useState(isAuthenticated);
   const toast = useToast();
@@ -41,6 +42,7 @@ export function CartProvider({ children }) {
     setPrevAuth(isAuthenticated);
     if (!isAuthenticated) {
       setCart(EMPTY_CART);
+      setError(null);
       setLoading(false);
     }
   }
@@ -48,15 +50,22 @@ export function CartProvider({ children }) {
   const refreshCart = useCallback(async () => {
     if (!isAuthenticated) {
       setCart(EMPTY_CART);
+      setError(null);
       return;
     }
     setLoading(true);
+    setError(null);
     try {
       const data = await getCart();
       setCart(data || EMPTY_CART);
-    } catch (error) {
+      setError(null);
+      return data;
+    } catch (err) {
       setCart(EMPTY_CART);
-      toast.error(getErrorMessage(error));
+      const errMsg = getErrorMessage(err);
+      setError(errMsg);
+      toast.error(errMsg);
+      throw err;
     } finally {
       setLoading(false);
     }
@@ -70,12 +79,14 @@ export function CartProvider({ children }) {
       .then((data) => {
         if (!ignore) {
           setCart(data || EMPTY_CART);
+          setError(null);
           setLoading(false);
         }
       })
-      .catch(() => {
+      .catch((err) => {
         if (!ignore) {
           setCart(EMPTY_CART);
+          setError(getErrorMessage(err));
           setLoading(false);
         }
       });
@@ -90,10 +101,11 @@ export function CartProvider({ children }) {
       try {
         const updated = await addCartItem(productId, quantity);
         setCart(updated || EMPTY_CART);
+        setError(null);
         return updated;
-      } catch (error) {
-        toast.error(getErrorMessage(error));
-        throw error;
+      } catch (err) {
+        toast.error(getErrorMessage(err));
+        throw err;
       }
     },
     [toast]
@@ -104,10 +116,11 @@ export function CartProvider({ children }) {
       try {
         const updated = await updateCartItem(itemId, quantity);
         setCart(updated || EMPTY_CART);
+        setError(null);
         return updated;
-      } catch (error) {
-        toast.error(getErrorMessage(error));
-        throw error;
+      } catch (err) {
+        toast.error(getErrorMessage(err));
+        throw err;
       }
     },
     [toast]
@@ -118,10 +131,11 @@ export function CartProvider({ children }) {
       try {
         const updated = await removeCartItem(itemId);
         setCart(updated || EMPTY_CART);
+        setError(null);
         return updated;
-      } catch (error) {
-        toast.error(getErrorMessage(error));
-        throw error;
+      } catch (err) {
+        toast.error(getErrorMessage(err));
+        throw err;
       }
     },
     [toast]
@@ -131,9 +145,10 @@ export function CartProvider({ children }) {
     try {
       await clearCart();
       setCart(EMPTY_CART);
-    } catch (error) {
-      toast.error(getErrorMessage(error));
-      throw error;
+      setError(null);
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+      throw err;
     }
   }, [toast]);
 
@@ -141,6 +156,7 @@ export function CartProvider({ children }) {
     () => ({
       cart,
       loading,
+      error,
       itemCount: cart?.itemCount || 0,
       refreshCart,
       addToCart,
@@ -148,7 +164,7 @@ export function CartProvider({ children }) {
       removeItem,
       emptyCart,
     }),
-    [cart, loading, refreshCart, addToCart, updateItem, removeItem, emptyCart]
+    [cart, loading, error, refreshCart, addToCart, updateItem, removeItem, emptyCart]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

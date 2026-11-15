@@ -28,8 +28,11 @@ function CartConsumer({ onCartReady }) {
     <div>
       <div data-testid="item-count">{cartCtx.itemCount}</div>
       <div data-testid="cart-items">{JSON.stringify(cartCtx.cart.items)}</div>
+      <div data-testid="cart-loading">{String(cartCtx.loading)}</div>
+      <div data-testid="cart-error">{cartCtx.error || ''}</div>
       <button onClick={() => cartCtx.addToCart(101, 1).catch(() => {})}>Add Item</button>
       <button onClick={() => cartCtx.emptyCart().catch(() => {})}>Empty Cart</button>
+      <button onClick={() => cartCtx.refreshCart().catch(() => {})}>Refresh Cart</button>
     </div>
   );
 }
@@ -63,6 +66,7 @@ describe('CartContext', () => {
       expect(screen.getByTestId('item-count')).toHaveTextContent('2');
     });
     expect(cartApi.getCart).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('cart-error')).toHaveTextContent('');
   });
 
   it('resets cart to empty when user is a guest', () => {
@@ -71,6 +75,7 @@ describe('CartContext', () => {
     expect(screen.getByTestId('item-count')).toHaveTextContent('0');
     expect(screen.getByTestId('cart-items')).toHaveTextContent('[]');
     expect(cartApi.getCart).not.toHaveBeenCalled();
+    expect(screen.getByTestId('cart-error')).toHaveTextContent('');
   });
 
   it('addToCart calls API and updates cart state and itemCount', async () => {
@@ -114,5 +119,46 @@ describe('CartContext', () => {
     });
 
     expect(screen.getByText('Only 2 left in stock')).toBeInTheDocument();
+  });
+
+  it('refreshCart calls getCart and updates state, and sets error on failure', async () => {
+    cartApi.getCart.mockResolvedValueOnce({
+      items: [],
+      subtotal: 0,
+      itemCount: 0,
+    });
+
+    renderWithProviders({ isAuthenticated: true, user: { name: 'Alice' } });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('item-count')).toHaveTextContent('0');
+    });
+
+    // Mock refreshCart resolving with new cart
+    cartApi.getCart.mockResolvedValueOnce({
+      items: [{ id: 5, productId: 202, quantity: 3, lineTotal: 999 }],
+      subtotal: 999,
+      itemCount: 3,
+    });
+
+    await act(async () => {
+      screen.getByText('Refresh Cart').click();
+    });
+
+    expect(screen.getByTestId('item-count')).toHaveTextContent('3');
+    expect(screen.getByTestId('cart-error')).toHaveTextContent('');
+
+    // Mock refreshCart failing
+    cartApi.getCart.mockRejectedValueOnce({
+      response: {
+        data: { message: 'Server unavailable' },
+      },
+    });
+
+    await act(async () => {
+      screen.getByText('Refresh Cart').click();
+    });
+
+    expect(screen.getByTestId('cart-error')).toHaveTextContent('Server unavailable');
   });
 });
