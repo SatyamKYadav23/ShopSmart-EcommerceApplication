@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import AppLayout from './components/layout/AppLayout';
 import Home from './pages/Home';
 import Products from './pages/Products';
+import ProductDetail from './pages/ProductDetail';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import PlaceholderPage from './pages/PlaceholderPage';
@@ -26,10 +27,7 @@ export default function AppRoutes() {
         {/* Public pages */}
         <Route path="/" element={<Home />} />
         <Route path="/products" element={<Products />} />
-        <Route
-          path="/products/:id"
-          element={<PlaceholderPage title="Product Details" phase="Phase 7" />}
-        />
+        <Route path="/products/:id" element={<ProductDetail />} />
 
         {/* Protected customer routes */}
         <Route element={<ProtectedRoute />}>

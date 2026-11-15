@@ -12,6 +12,11 @@ export async function getProducts(params = {}) {
   return response.data;
 }
 
+export async function getProduct(id) {
+  const response = await apiClient.get(`/products/${id}`);
+  return response.data;
+}
+
 export async function getBrands(categoryId) {
   const params = {};
   if (categoryId !== undefined && categoryId !== null && categoryId !== '') {
