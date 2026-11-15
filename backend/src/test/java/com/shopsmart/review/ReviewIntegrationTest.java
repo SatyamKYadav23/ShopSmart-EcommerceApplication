@@ -481,4 +481,86 @@ class ReviewIntegrationTest {
                 .as("Listing one page of 10 reviews must run at most 2 SQL statements (count + page with user)")
                 .isLessThanOrEqualTo(2L);
     }
+
+    @Test
+    @DisplayName("GET /api/reviews/mine returns the caller's own review")
+    void getMyReview_returnsCallersOwnReview() throws Exception {
+        Product p = createProduct("My Review Product", true, new BigDecimal("4.00"), 10);
+        Review review = reviewRepository.save(Review.builder()
+                .user(demoUser)
+                .product(p)
+                .rating((short) 5)
+                .comment("Excellent product")
+                .createdAt(Instant.now())
+                .build());
+
+        mockMvc.perform(get("/api/reviews/mine?productId=" + p.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + demoToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(review.getId()))
+                .andExpect(jsonPath("$.userName").value(demoUser.getName()))
+                .andExpect(jsonPath("$.rating").value(5))
+                .andExpect(jsonPath("$.comment").value("Excellent product"))
+                .andExpect(jsonPath("$.createdAt").isNotEmpty());
+    }
+
+    @Test
+    @DisplayName("GET /api/reviews/mine returns 204 No Content when user has no review")
+    void getMyReview_noReview_returns204() throws Exception {
+        Product p = createProduct("No Review Product", true, new BigDecimal("4.00"), 10);
+
+        mockMvc.perform(get("/api/reviews/mine?productId=" + p.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + demoToken))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    @DisplayName("GET /api/reviews/mine never returns another user's review")
+    void getMyReview_anotherUsersReview_returns204() throws Exception {
+        Product p = createProduct("Another User Review Product", true, new BigDecimal("4.00"), 10);
+        reviewRepository.save(Review.builder()
+                .user(adminUser)
+                .product(p)
+                .rating((short) 4)
+                .comment("Admin review")
+                .createdAt(Instant.now())
+                .build());
+
+        mockMvc.perform(get("/api/reviews/mine?productId=" + p.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + demoToken))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    @DisplayName("GET /api/reviews/mine returns 204 when product is unknown")
+    void getMyReview_unknownProduct_returns204() throws Exception {
+        mockMvc.perform(get("/api/reviews/mine?productId=999999")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + demoToken))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    @DisplayName("GET /api/reviews/mine returns 400 when productId is missing or non-numeric")
+    void getMyReview_missingOrNonNumericProductId_returns400() throws Exception {
+        mockMvc.perform(get("/api/reviews/mine")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + demoToken))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/reviews/mine?productId=not-a-number")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + demoToken))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("GET /api/reviews/mine returns 401 for anonymous and garbage-token requests")
+    void getMyReview_unauthorized_returns401() throws Exception {
+        Product p = createProduct("Auth Check Product", true, new BigDecimal("4.00"), 10);
+
+        mockMvc.perform(get("/api/reviews/mine?productId=" + p.getId()))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/reviews/mine?productId=" + p.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer garbage.token.here"))
+                .andExpect(status().isUnauthorized());
+    }
 }

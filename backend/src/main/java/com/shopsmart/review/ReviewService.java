@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -53,6 +54,18 @@ public class ReviewService {
                 page.getTotalPages(),
                 page.isLast()
         );
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<ReviewResponse> getMyReview(Long userId, Long productId) {
+        return reviewRepository.findByUserIdAndProductId(userId, productId)
+                .map(r -> new ReviewResponse(
+                        r.getId(),
+                        r.getUser().getName(),
+                        r.getRating() != null ? (int) r.getRating() : null,
+                        r.getComment(),
+                        r.getCreatedAt()
+                ));
     }
 
     @Transactional

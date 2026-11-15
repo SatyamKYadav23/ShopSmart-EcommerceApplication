@@ -24,6 +24,7 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     boolean existsByUserIdAndProductId(Long userId, Long productId);
 
+    @EntityGraph(attributePaths = {"user"})
     Optional<Review> findByUserIdAndProductId(Long userId, Long productId);
 
     long countByProductId(Long productId);

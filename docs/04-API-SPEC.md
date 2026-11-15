@@ -131,13 +131,19 @@ Authorization:
 | Method | Path | Body / Query | Response |
 |---|---|---|---|
 | GET | /products/{id}/reviews | `page` (default 0), `size` (default 10, range 1..50) | `PageResponse<ReviewResponse>` `{content: [{id, userName, rating, comment, createdAt}], ...}` |
+| GET 🔒 | /reviews/mine | query: `productId` | 200 OK `ReviewResponse` or 204 No Content |
 | POST 🔒 | /products/{id}/reviews | `ReviewRequest` `{rating, comment}` | 201 Created `ReviewResponse` (409 if already reviewed) |
 | PUT 🔒 | /reviews/{id} | `ReviewRequest` `{rating, comment}` | 200 OK `ReviewResponse` (own review only) |
 
 Rules:
 - Authorization:
   - `GET /api/products/{id}/reviews` is public (no auth token required).
-  - `POST /api/products/{id}/reviews` and `PUT /api/reviews/{id}` require authentication (anonymous callers return 401).
+  - `GET /api/reviews/mine`, `POST /api/products/{id}/reviews` and `PUT /api/reviews/{id}` require authentication (anonymous callers return 401).
+- `GET /api/reviews/mine?productId={id}`:
+  - Requires authentication (anonymous callers and invalid tokens return 401).
+  - Returns 200 OK with `ReviewResponse` when caller has reviewed that product.
+  - Returns 204 No Content when caller has not reviewed that product, or if product does not exist.
+  - Returns 400 Bad Request if `productId` query parameter is missing or not a valid number.
 - `ReviewRequest` validation:
   - `rating`: @NotNull, @Min(1), @Max(5) (returns 400 for 0, 6, or null).
   - `comment`: optional, @Size(max = 1000), trimmed on input; blank or whitespace-only becomes `null`.

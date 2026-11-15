@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.concurrent.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -78,6 +79,10 @@ class ReviewNonTransactionalTest {
     private final List<Long> createdProductIds = new CopyOnWriteArrayList<>();
     private final List<Long> createdUserIds = new CopyOnWriteArrayList<>();
 
+    private Long modifiedProductId;
+    private BigDecimal originalAvgRating;
+    private Integer originalRatingCount;
+
     @BeforeEach
     void setUp() {
         cleanUp();
@@ -94,6 +99,17 @@ class ReviewNonTransactionalTest {
 
     private void cleanUp() {
         reviewRepository.deleteAll();
+
+        if (modifiedProductId != null) {
+            productRepository.findById(modifiedProductId).ifPresent(p -> {
+                p.setAvgRating(originalAvgRating);
+                p.setRatingCount(originalRatingCount);
+                productRepository.save(p);
+            });
+            modifiedProductId = null;
+            originalAvgRating = null;
+            originalRatingCount = null;
+        }
 
         for (Long productId : createdProductIds) {
             try {
@@ -230,5 +246,30 @@ class ReviewNonTransactionalTest {
         // Verify avg_rating is within 0.05 of exact mean (3.80)
         assertThat(reloaded.getAvgRating().doubleValue())
                 .isCloseTo(exactMean, Offset.offset(0.05));
+    }
+
+    @Test
+    @DisplayName("Non-transactional: create review as demo user, read it back with /mine, then delete and restore product in @AfterEach")
+    void createReview_readBackWithMine_thenCleanUp() throws Exception {
+        Product p = productRepository.findAll().getFirst();
+        modifiedProductId = p.getId();
+        originalAvgRating = p.getAvgRating();
+        originalRatingCount = p.getRatingCount();
+
+        ReviewRequest request = new ReviewRequest(5, "Demo user review for mine endpoint");
+        mockMvc.perform(post("/api/products/" + p.getId() + "/reviews")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + demoToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.rating").value(5))
+                .andExpect(jsonPath("$.comment").value("Demo user review for mine endpoint"));
+
+        mockMvc.perform(get("/api/reviews/mine?productId=" + p.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + demoToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.userName").value(demoUser.getName()))
+                .andExpect(jsonPath("$.rating").value(5))
+                .andExpect(jsonPath("$.comment").value("Demo user review for mine endpoint"));
     }
 }

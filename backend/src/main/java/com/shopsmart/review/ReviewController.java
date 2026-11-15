@@ -9,6 +9,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,6 +33,19 @@ public class ReviewController {
         }
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by(Sort.Direction.DESC, "id")));
         return reviewService.getProductReviews(id, pageable);
+    }
+
+    @GetMapping("/api/reviews/mine")
+    public ResponseEntity<ReviewResponse> getMyReview(
+            @AuthenticationPrincipal AuthenticatedUser user,
+            @RequestParam(required = false) Long productId
+    ) {
+        if (productId == null) {
+            throw new BadRequestException("productId parameter is required");
+        }
+        return reviewService.getMyReview(user.id(), productId)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @PostMapping("/api/products/{id}/reviews")
