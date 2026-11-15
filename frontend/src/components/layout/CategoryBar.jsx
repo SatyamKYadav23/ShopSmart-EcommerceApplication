@@ -1,20 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { getCategories } from '../../api/categories';
+import useCategories, { _resetCategoryCache } from '../../hooks/useCategories';
 import cn from '../../utils/cn';
 
-// Module-level cache so categories are fetched only once per app session
-let categoryCache = null;
-
 // eslint-disable-next-line react-refresh/only-export-components, react/only-export-components
-export function _resetCategoryCache() {
-  categoryCache = null;
-}
+export { _resetCategoryCache };
 
 export default function CategoryBar() {
-  const [categories, setCategories] = useState(() => categoryCache);
-  const [loading, setLoading] = useState(() => !categoryCache);
-  const [hasError, setHasError] = useState(false);
+  const { categories, loading, error } = useCategories();
 
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -22,34 +15,7 @@ export default function CategoryBar() {
   const isProductsPage = location.pathname === '/products';
   const isAllActive = isProductsPage && !activeCategoryId;
 
-  useEffect(() => {
-    if (categoryCache) {
-      return;
-    }
-
-    let ignore = false;
-
-    getCategories()
-      .then((data) => {
-        if (!ignore) {
-          categoryCache = data;
-          setCategories(data);
-          setLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!ignore) {
-          setHasError(true);
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
-  if (hasError) {
+  if (error) {
     return null;
   }
 
