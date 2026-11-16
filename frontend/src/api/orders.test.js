@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import apiClient from './client';
-import { placeOrder, getOrder } from './orders';
+import { placeOrder, getOrder, getOrders, cancelOrder } from './orders';
 
 vi.mock('./client', () => ({
   default: {
@@ -40,6 +40,32 @@ describe('orders API module', () => {
       const result = await getOrder(101);
 
       expect(apiClient.get).toHaveBeenCalledWith('/orders/101');
+      expect(result).toEqual(responseData);
+    });
+  });
+
+  describe('getOrders', () => {
+    it('sends GET /orders with page and size params', async () => {
+      const mockPageResponse = { content: [], page: 1, size: 10, totalPages: 3 };
+      apiClient.get.mockResolvedValueOnce({ data: mockPageResponse });
+
+      const result = await getOrders(1, 10);
+
+      expect(apiClient.get).toHaveBeenCalledWith('/orders', {
+        params: { page: 1, size: 10 },
+      });
+      expect(result).toEqual(mockPageResponse);
+    });
+  });
+
+  describe('cancelOrder', () => {
+    it('sends POST /orders/{id}/cancel and returns data', async () => {
+      const responseData = { id: 101, status: 'CANCELLED' };
+      apiClient.post.mockResolvedValueOnce({ data: responseData });
+
+      const result = await cancelOrder(101);
+
+      expect(apiClient.post).toHaveBeenCalledWith('/orders/101/cancel');
       expect(result).toEqual(responseData);
     });
   });
