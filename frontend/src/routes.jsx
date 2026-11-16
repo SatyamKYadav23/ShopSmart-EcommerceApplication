@@ -5,6 +5,8 @@ import Home from './pages/Home';
 import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
 import Cart from './pages/Cart';
+import Checkout from './pages/Checkout';
+import OrderSuccess from './pages/OrderSuccess';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import PlaceholderPage from './pages/PlaceholderPage';
@@ -33,10 +35,7 @@ export default function AppRoutes() {
         {/* Protected customer routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/cart" element={<Cart />} />
-          <Route
-            path="/checkout"
-            element={<PlaceholderPage title="Checkout" phase="Phase 9" />}
-          />
+          <Route path="/checkout" element={<Checkout />} />
           <Route
             path="/wishlist"
             element={<PlaceholderPage title="Wishlist" phase="Phase 8" />}
@@ -49,10 +48,7 @@ export default function AppRoutes() {
             path="/orders/:id"
             element={<PlaceholderPage title="Order Details" phase="Phase 9" />}
           />
-          <Route
-            path="/orders/:id/success"
-            element={<PlaceholderPage title="Order Confirmed" phase="Phase 9" />}
-          />
+          <Route path="/orders/:id/success" element={<OrderSuccess />} />
         </Route>
 
         {/* Admin only routes */}

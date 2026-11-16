@@ -6,6 +6,7 @@ import {
   truncate,
   pluralize,
   initials,
+  paymentLabel,
 } from './format';
 
 describe('formatCurrency', () => {
@@ -112,3 +113,21 @@ describe('initials', () => {
     expect(initials('   ')).toBe('?');
   });
 });
+
+describe('paymentLabel', () => {
+  it('returns "Cash on Delivery" for COD', () => {
+    expect(paymentLabel('COD')).toBe('Cash on Delivery');
+  });
+
+  it('returns "Card (demo)" for DUMMY_CARD', () => {
+    expect(paymentLabel('DUMMY_CARD')).toBe('Card (demo)');
+  });
+
+  it('returns unknown values unchanged', () => {
+    expect(paymentLabel('UPI')).toBe('UPI');
+    expect(paymentLabel('NET_BANKING')).toBe('NET_BANKING');
+    expect(paymentLabel(null)).toBe(null);
+    expect(paymentLabel(undefined)).toBe(undefined);
+  });
+});
+

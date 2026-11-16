@@ -58,3 +58,10 @@ export function initials(name) {
   }
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 }
+
+export function paymentLabel(method) {
+  if (method === 'COD') return 'Cash on Delivery';
+  if (method === 'DUMMY_CARD') return 'Card (demo)';
+  return method;
+}
+

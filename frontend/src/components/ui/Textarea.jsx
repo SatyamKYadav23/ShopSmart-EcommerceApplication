@@ -1,17 +1,20 @@
-import React, { useId } from 'react';
+import React, { forwardRef, useId } from 'react';
 import cn from '../../utils/cn';
 
-export default function Textarea({
-  label,
-  id,
-  error,
-  hint,
-  required = false,
-  rows = 3,
-  className = '',
-  disabled = false,
-  ...rest
-}) {
+const Textarea = forwardRef(function Textarea(
+  {
+    label,
+    id,
+    error,
+    hint,
+    required = false,
+    rows = 3,
+    className = '',
+    disabled = false,
+    ...rest
+  },
+  ref
+) {
   const generatedId = useId();
   const textareaId = id || generatedId;
   const hintId = `${textareaId}-hint`;
@@ -37,6 +40,7 @@ export default function Textarea({
 
       <div className="relative rounded-xl shadow-xs">
         <textarea
+          ref={ref}
           id={textareaId}
           rows={rows}
           disabled={disabled}
@@ -68,4 +72,6 @@ export default function Textarea({
       ) : null}
     </div>
   );
-}
+});
+
+export default Textarea;
