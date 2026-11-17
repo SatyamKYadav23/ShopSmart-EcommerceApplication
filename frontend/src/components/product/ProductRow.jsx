@@ -44,58 +44,64 @@ export default function ProductRow({
     return null;
   }
 
+  const isSection = Boolean(title);
+  const Tag = isSection ? 'section' : 'div';
+  const tagProps = isSection ? { 'aria-label': title } : {};
+
   return (
-    <section className={cn('relative my-8', className)} aria-label={title}>
+    <Tag className={cn('relative', isSection && 'my-8', className)} {...tagProps}>
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-          {title}
-        </h2>
+      {title && (
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            {title}
+          </h2>
 
-        <div className="flex items-center gap-2">
-          {seeAllTo && (
-            <Link
-              to={seeAllTo}
-              className="text-sm font-semibold text-indigo-600 hover:text-indigo-700 mr-2 inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded"
-            >
-              See all
-              <ChevronRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
-          )}
+          <div className="flex items-center gap-2">
+            {seeAllTo && (
+              <Link
+                to={seeAllTo}
+                className="text-sm font-semibold text-indigo-600 hover:text-indigo-700 mr-2 inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded"
+              >
+                See all
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            )}
 
-          {/* Desktop navigation arrows */}
-          <div className="hidden md:flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => handleScroll('left')}
-              disabled={!canScrollLeft}
-              aria-label="Previous products"
-              className={cn(
-                'p-2 rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition-colors',
-                'hover:bg-slate-50 hover:text-slate-900',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
-                'disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-slate-700'
-              )}
-            >
-              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleScroll('right')}
-              disabled={!canScrollRight}
-              aria-label="Next products"
-              className={cn(
-                'p-2 rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition-colors',
-                'hover:bg-slate-50 hover:text-slate-900',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
-                'disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-slate-700'
-              )}
-            >
-              <ChevronRight className="w-4 h-4" aria-hidden="true" />
-            </button>
+            {/* Desktop navigation arrows */}
+            <div className="hidden md:flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleScroll('left')}
+                disabled={!canScrollLeft}
+                aria-label="Previous products"
+                className={cn(
+                  'p-2 rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition-colors',
+                  'hover:bg-slate-50 hover:text-slate-900',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
+                  'disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-slate-700'
+                )}
+              >
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleScroll('right')}
+                disabled={!canScrollRight}
+                aria-label="Next products"
+                className={cn(
+                  'p-2 rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition-colors',
+                  'hover:bg-slate-50 hover:text-slate-900',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
+                  'disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-slate-700'
+                )}
+              >
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Row container with fade edges */}
       <div className="relative">
@@ -142,6 +148,6 @@ export default function ProductRow({
           aria-hidden="true"
         />
       </div>
-    </section>
+    </Tag>
   );
 }

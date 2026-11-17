@@ -1,0 +1,338 @@
+import React from 'react';
+import { render, screen, act } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import Home from './Home';
+import * as AuthContextModule from '../context/AuthContext';
+import * as useCategoriesModule from '../hooks/useCategories';
+import * as useHomeRecommendationsModule from '../hooks/useHomeRecommendations';
+
+vi.mock('../context/AuthContext', () => ({
+  useAuth: vi.fn(),
+}));
+
+vi.mock('../hooks/useCategories', () => ({
+  default: vi.fn(),
+}));
+
+vi.mock('../hooks/useHomeRecommendations', () => ({
+  default: vi.fn(),
+}));
+
+vi.mock('../context/CartContext', () => ({
+  useCart: () => ({ addToCart: vi.fn(), cart: { items: [] } }),
+}));
+
+vi.mock('../context/WishlistContext', () => ({
+  useWishlist: () => ({ isWishlisted: () => false, toggle: vi.fn() }),
+}));
+
+vi.mock('../components/ui/Toast', () => ({
+  useToast: () => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }),
+}));
+
+describe('Home page', () => {
+  const mockCategories = [
+    { id: 1, name: 'Electronics', slug: 'electronics', productCount: 15 },
+    { id: 2, name: 'Fashion', slug: 'fashion', productCount: 30 },
+  ];
+
+  const mockTrendingSection = {
+    key: 'TRENDING',
+    title: 'Trending Now',
+    items: [
+      { id: 101, name: 'Smart Watch', price: 2999, categoryId: 1, reason: 'Trending right now' },
+    ],
+  };
+
+  const mockNewArrivalsSection = {
+    key: 'NEW_ARRIVALS',
+    title: 'New Arrivals',
+    items: [
+      { id: 102, name: 'Leather Wallet', price: 799, categoryId: 2, reason: 'New arrival' },
+    ],
+  };
+
+  const mockRecommendedSection = {
+    key: 'RECOMMENDED_FOR_YOU',
+    title: 'Recommended for You',
+    items: [
+      { id: 103, name: 'Wireless Earbuds', price: 1999, categoryId: 1, reason: 'Popular in Electronics' },
+    ],
+  };
+
+  const mockBecauseViewedSection = {
+    key: 'BECAUSE_YOU_VIEWED',
+    title: 'Because you viewed Electronics',
+    items: [
+      { id: 104, name: 'Mechanical Keyboard', price: 3499, categoryId: 1, reason: 'More from Logitech' },
+    ],
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    useCategoriesModule.default.mockReturnValue({
+      categories: mockCategories,
+      loading: false,
+      error: null,
+    });
+  });
+
+  it('guest sees the hero, tiles, GuestBanner, Trending and New Arrivals rows, and no ColdStartCard', () => {
+    AuthContextModule.useAuth.mockReturnValue({
+      isAuthenticated: false,
+      user: null,
+    });
+    useHomeRecommendationsModule.default.mockReturnValue({
+      data: {
+        personalized: false,
+        sections: [mockTrendingSection, mockNewArrivalsSection],
+      },
+      loading: false,
+      error: null,
+      reload: vi.fn(),
+    });
+
+    render(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+
+    // Hero
+    expect(screen.getByRole('heading', { level: 1, name: 'Shopping that knows you.' })).toBeInTheDocument();
+    // Tiles
+    expect(screen.getByRole('heading', { level: 2, name: 'Shop by category' })).toBeInTheDocument();
+    // GuestBanner
+    expect(screen.getByText('Sign in for picks made for you')).toBeInTheDocument();
+    // No ColdStartCard
+    expect(screen.queryByText('Your personal picks are on the way')).not.toBeInTheDocument();
+    // Recommendation sections
+    expect(screen.getByRole('heading', { level: 2, name: 'Trending Now' })).toBeInTheDocument();
+    expect(screen.getByText('Smart Watch')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'New Arrivals' })).toBeInTheDocument();
+    expect(screen.getByText('Leather Wallet')).toBeInTheDocument();
+    // Value strip
+    expect(screen.getByText('Free delivery on orders above ₹499')).toBeInTheDocument();
+
+    // Exactly one h1
+    const h1s = screen.getAllByRole('heading', { level: 1 });
+    expect(h1s).toHaveLength(1);
+    expect(document.title).toBe('ShopSmart - Shopping that knows you');
+  });
+
+  it('logged-in user with personalized = false sees ColdStartCard and no GuestBanner', () => {
+    AuthContextModule.useAuth.mockReturnValue({
+      isAuthenticated: true,
+      user: { name: 'Bob' },
+    });
+    useHomeRecommendationsModule.default.mockReturnValue({
+      data: {
+        personalized: false,
+        sections: [mockTrendingSection, mockNewArrivalsSection],
+      },
+      loading: false,
+      error: null,
+      reload: vi.fn(),
+    });
+
+    render(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+
+    // Hero welcome
+    expect(screen.getByRole('heading', { level: 1, name: 'Welcome back, Bob' })).toBeInTheDocument();
+    // ColdStartCard
+    expect(screen.getByText('Your personal picks are on the way')).toBeInTheDocument();
+    // No GuestBanner
+    expect(screen.queryByText('Sign in for picks made for you')).not.toBeInTheDocument();
+    // Trending and New Arrivals
+    expect(screen.getByRole('heading', { level: 2, name: 'Trending Now' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'New Arrivals' })).toBeInTheDocument();
+  });
+
+  it('personalized response renders all four sections in the server order without GuestBanner or ColdStartCard', () => {
+    AuthContextModule.useAuth.mockReturnValue({
+      isAuthenticated: true,
+      user: { name: 'Alice' },
+    });
+    useHomeRecommendationsModule.default.mockReturnValue({
+      data: {
+        personalized: true,
+        sections: [
+          mockRecommendedSection,
+          mockBecauseViewedSection,
+          mockTrendingSection,
+          mockNewArrivalsSection,
+        ],
+      },
+      loading: false,
+      error: null,
+      reload: vi.fn(),
+    });
+
+    render(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+
+    // Neither banner should be present
+    expect(screen.queryByText('Sign in for picks made for you')).not.toBeInTheDocument();
+    expect(screen.queryByText('Your personal picks are on the way')).not.toBeInTheDocument();
+
+    // Headings in order
+    const h2s = screen.getAllByRole('heading', { level: 2 });
+    const h2Texts = h2s.map((h) => h.textContent);
+    expect(h2Texts).toContain('Shop by category');
+    expect(h2Texts).toContain('Recommended for You');
+    expect(h2Texts).toContain('Because you viewed Electronics');
+    expect(h2Texts).toContain('Trending Now');
+    expect(h2Texts).toContain('New Arrivals');
+
+    const recIdx = h2Texts.indexOf('Recommended for You');
+    const viewedIdx = h2Texts.indexOf('Because you viewed Electronics');
+    const trendIdx = h2Texts.indexOf('Trending Now');
+    const newIdx = h2Texts.indexOf('New Arrivals');
+
+    expect(recIdx).toBeLessThan(viewedIdx);
+    expect(viewedIdx).toBeLessThan(trendIdx);
+    expect(trendIdx).toBeLessThan(newIdx);
+  });
+
+  it('loading shows skeleton rows while hero and category tiles remain', () => {
+    AuthContextModule.useAuth.mockReturnValue({
+      isAuthenticated: false,
+      user: null,
+    });
+    useHomeRecommendationsModule.default.mockReturnValue({
+      data: null,
+      loading: true,
+      error: null,
+      reload: vi.fn(),
+    });
+
+    render(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Shopping that knows you.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Shop by category' })).toBeInTheDocument();
+    expect(screen.getByTestId('recommendations-loading')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2, name: 'Trending Now' })).not.toBeInTheDocument();
+  });
+
+  it('error shows ErrorState and Retry reloads while hero and tiles stay', async () => {
+    const mockReload = vi.fn();
+    AuthContextModule.useAuth.mockReturnValue({
+      isAuthenticated: false,
+      user: null,
+    });
+    useHomeRecommendationsModule.default.mockReturnValue({
+      data: null,
+      loading: false,
+      error: new Error('Network failure'),
+      reload: mockReload,
+    });
+
+    render(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Shopping that knows you.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Shop by category' })).toBeInTheDocument();
+    expect(screen.getByText('Unable to load data')).toBeInTheDocument();
+
+    const retryBtn = screen.getByRole('button', { name: 'Retry' });
+    await act(async () => {
+      retryBtn.click();
+    });
+    expect(mockReload).toHaveBeenCalledTimes(1);
+  });
+
+  it('an all-empty response shows the empty state with browse button', () => {
+    AuthContextModule.useAuth.mockReturnValue({
+      isAuthenticated: false,
+      user: null,
+    });
+    useHomeRecommendationsModule.default.mockReturnValue({
+      data: {
+        personalized: false,
+        sections: [
+          { key: 'TRENDING', title: 'Trending Now', items: [] },
+          { key: 'NEW_ARRIVALS', title: 'New Arrivals', items: [] },
+        ],
+      },
+      loading: false,
+      error: null,
+      reload: vi.fn(),
+    });
+
+    render(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Nothing to show yet')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Browse all products' })).toHaveAttribute(
+      'href',
+      '/products'
+    );
+  });
+
+  it('changing from guest to logged-in replaces the content', () => {
+    let authState = {
+      isAuthenticated: false,
+      user: null,
+    };
+    let recState = {
+      data: {
+        personalized: false,
+        sections: [mockTrendingSection],
+      },
+      loading: false,
+      error: null,
+      reload: vi.fn(),
+    };
+
+    AuthContextModule.useAuth.mockImplementation(() => authState);
+    useHomeRecommendationsModule.default.mockImplementation(() => recState);
+
+    const { rerender } = render(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Sign in for picks made for you')).toBeInTheDocument();
+
+    // User logs in and recommendations start loading
+    authState = {
+      isAuthenticated: true,
+      user: { name: 'Charlie' },
+    };
+    recState = {
+      data: null,
+      loading: true,
+      error: null,
+      reload: vi.fn(),
+    };
+
+    rerender(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Welcome back, Charlie' })).toBeInTheDocument();
+    expect(screen.queryByText('Sign in for picks made for you')).not.toBeInTheDocument();
+    expect(screen.getByTestId('recommendations-loading')).toBeInTheDocument();
+  });
+});

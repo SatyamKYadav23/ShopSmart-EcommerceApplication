@@ -421,6 +421,9 @@ describe('ProductDetail page', () => {
     renderComponent('42');
 
     await screen.findByRole('heading', { level: 1, name: 'Pro Wireless Keyboard' });
+    await waitFor(() => {
+      expect(mockObserverCallback).not.toBeNull();
+    });
 
     // While main button is in view (isIntersecting = true), sticky bar is not rendered
     act(() => {

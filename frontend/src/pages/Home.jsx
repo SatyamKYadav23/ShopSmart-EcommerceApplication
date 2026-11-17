@@ -1,74 +1,93 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { Sparkles, Search, ArrowRight } from 'lucide-react';
 import Container from '../components/ui/Container';
+import Card from '../components/ui/Card';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import ErrorState from '../components/ui/ErrorState';
+import ProductCardSkeleton from '../components/ui/ProductCardSkeleton';
 import useDocumentTitle from '../hooks/useDocumentTitle';
-
-const popularSearches = ['Laptops', 'Shoes', 'Headphones', 'Watches'];
+import { useAuth } from '../context/AuthContext';
+import useHomeRecommendations from '../hooks/useHomeRecommendations';
+import Hero from '../components/home/Hero';
+import CategoryTiles from '../components/home/CategoryTiles';
+import GuestBanner from '../components/home/GuestBanner';
+import ColdStartCard from '../components/home/ColdStartCard';
+import RecommendationSection from '../components/home/RecommendationSection';
+import ValueStrip from '../components/home/ValueStrip';
 
 export default function Home() {
-  useDocumentTitle('Shopping that knows you');
+  useDocumentTitle('ShopSmart - Shopping that knows you');
+  const { isAuthenticated } = useAuth();
+  const { data, loading, error, reload } = useHomeRecommendations();
+
+  const sections = data?.sections || [];
+  const hasAnyItems = sections.some(
+    (sec) => Array.isArray(sec.items) && sec.items.length > 0
+  );
 
   return (
     <div className="py-6 sm:py-8 flex-1">
-      <Container>
-        {/* Hero Banner */}
-        <div className="relative rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 text-white p-8 sm:p-12 lg:p-16 text-center shadow-lg overflow-hidden select-none">
-          {/* Subtle background glow effects */}
+      <Container className="space-y-8 sm:space-y-10">
+        {/* 1. Hero */}
+        <Hero />
+
+        {/* 2. Category Tiles */}
+        <CategoryTiles />
+
+        {/* 3. GuestBanner or ColdStartCard */}
+        {!isAuthenticated ? (
+          <GuestBanner />
+        ) : (
+          !loading && data?.personalized === false && <ColdStartCard />
+        )}
+
+        {/* 4. Recommendation Sections */}
+        {loading ? (
           <div
-            aria-hidden="true"
-            className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-white/10 blur-3xl pointer-events-none"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-violet-400/20 blur-3xl pointer-events-none"
-          />
-
-          <div className="relative z-10 max-w-2xl mx-auto space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-xs text-xs sm:text-sm font-medium text-indigo-100 border border-white/20">
-              <Sparkles className="w-4 h-4 text-amber-300" />
-              <span>Personalized recommendations arrive in Phase 8</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
-              Shopping that knows you.
-            </h1>
-
-            <p className="text-base sm:text-lg text-indigo-100 leading-relaxed max-w-xl mx-auto">
-              Browse curated selections, explore authentic reviews, and enjoy
-              intelligent recommendations tailored just for you.
-            </p>
-
-            {/* Search Hint & Quick Links */}
-            <div className="pt-2">
-              <div className="inline-flex items-center gap-2 text-xs sm:text-sm text-indigo-200 mb-3">
-                <Search className="w-3.5 h-3.5 text-indigo-300" />
-                <span>Try searching for:</span>
+            data-testid="recommendations-loading"
+            className="my-8 space-y-10"
+          >
+            {[1, 2].map((rowIndex) => (
+              <div key={rowIndex} className="space-y-4">
+                <div className="space-y-2">
+                  <div className="h-7 w-48 bg-slate-200 rounded-lg animate-pulse" />
+                  <div className="h-4 w-72 bg-slate-100 rounded-md animate-pulse" />
+                </div>
+                <div className="flex gap-4 overflow-x-hidden pt-1 pb-4">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <div key={i} className="w-60 sm:w-64 md:w-72 shrink-0">
+                      <ProductCardSkeleton />
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                {popularSearches.map((term) => (
-                  <Link
-                    key={term}
-                    to={`/products?q=${encodeURIComponent(term)}`}
-                    className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium text-white border border-white/10 transition-colors"
-                  >
-                    {term}
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            <div className="pt-4">
-              <Link
-                to="/products"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-indigo-700 hover:bg-slate-50 font-semibold shadow-md hover:shadow-lg transition-all duration-150 text-sm sm:text-base group"
-              >
-                <span>Explore All Products</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
-            </div>
+            ))}
           </div>
-        </div>
+        ) : error ? (
+          <Card className="my-8">
+            <ErrorState
+              message="Failed to load recommendations. Please check your connection and try again."
+              onRetry={reload}
+            />
+          </Card>
+        ) : !hasAnyItems ? (
+          <div className="my-8">
+            <EmptyState
+              title="Nothing to show yet"
+              description="Browse our catalogue to discover exciting new products."
+              action={
+                <Button to="/products">Browse all products</Button>
+              }
+            />
+          </div>
+        ) : (
+          sections.map((section) => (
+            <RecommendationSection key={section.key} section={section} />
+          ))
+        )}
+
+        {/* 5. Value Strip */}
+        <ValueStrip />
       </Container>
     </div>
   );
