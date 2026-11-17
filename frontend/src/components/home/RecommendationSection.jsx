@@ -26,7 +26,11 @@ function getSeeAllTarget(key, items) {
   }
 }
 
-export default function RecommendationSection({ section }) {
+export default function RecommendationSection({
+  section,
+  isFirst = false,
+  eagerFirst = 0,
+}) {
   if (!section || !Array.isArray(section.items) || section.items.length === 0) {
     return null;
   }
@@ -37,7 +41,7 @@ export default function RecommendationSection({ section }) {
   const headingId = `section-${key?.toLowerCase().replace(/_/g, '-') || 'rec'}`;
 
   return (
-    <section aria-labelledby={headingId} className="my-10">
+    <section aria-labelledby={headingId} className="my-10 animate-fade-rise">
       <div className="flex items-end justify-between mb-4">
         <div>
           <h2
@@ -62,7 +66,12 @@ export default function RecommendationSection({ section }) {
         )}
       </div>
 
-      <ProductRow products={items} />
+      <ProductRow
+        title={title}
+        hideHeader
+        products={items}
+        eagerFirstCount={eagerFirst || (isFirst ? 4 : 0)}
+      />
     </section>
   );
 }

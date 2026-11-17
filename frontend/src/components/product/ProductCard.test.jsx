@@ -69,10 +69,10 @@ describe('ProductCard component', () => {
     ToastModule.useToast.mockReturnValue(mockToast);
   });
 
-  function renderCard(product = mockProduct, reason = undefined) {
+  function renderCard(product = mockProduct, reason = undefined, eager = false) {
     return render(
       <MemoryRouter>
-        <ProductCard product={product} reason={reason} />
+        <ProductCard product={product} reason={reason} eager={eager} />
       </MemoryRouter>
     );
   }
@@ -198,5 +198,18 @@ describe('ProductCard component', () => {
     fireEvent.error(img);
 
     expect(screen.getByText('No image')).toBeInTheDocument();
+  });
+
+  it('renders image with loading="lazy" by default', () => {
+    renderCard();
+    const img = screen.getByAltText('Wireless Noise-Canceling Headphones');
+    expect(img).toHaveAttribute('loading', 'lazy');
+  });
+
+  it('renders image with loading="eager" and fetchPriority="high" when eager=true', () => {
+    renderCard(mockProduct, undefined, true);
+    const img = screen.getByAltText('Wireless Noise-Canceling Headphones');
+    expect(img).toHaveAttribute('loading', 'eager');
+    expect(img.getAttribute('fetchpriority')).toBe('high');
   });
 });

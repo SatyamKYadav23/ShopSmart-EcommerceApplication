@@ -8,6 +8,7 @@ import ProductCardSkeleton from '../components/ui/ProductCardSkeleton';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { useAuth } from '../context/AuthContext';
 import useHomeRecommendations from '../hooks/useHomeRecommendations';
+import useRefetchOnFocus from '../hooks/useRefetchOnFocus';
 import Hero from '../components/home/Hero';
 import CategoryTiles from '../components/home/CategoryTiles';
 import GuestBanner from '../components/home/GuestBanner';
@@ -18,7 +19,23 @@ import ValueStrip from '../components/home/ValueStrip';
 export default function Home() {
   useDocumentTitle('ShopSmart - Shopping that knows you');
   const { isAuthenticated } = useAuth();
-  const { data, loading, error, reload } = useHomeRecommendations();
+  const {
+    data,
+    loading,
+    error,
+    reload,
+    quietReload,
+    lastLoadedAt,
+    isRefreshing,
+  } = useHomeRecommendations();
+
+  // Quietly refetch recommendations on tab return or focus if stale (> 2 mins)
+  useRefetchOnFocus(
+    quietReload || reload,
+    lastLoadedAt,
+    120000,
+    loading || isRefreshing
+  );
 
   const sections = data?.sections || [];
   const hasAnyItems = sections.some(
@@ -45,6 +62,7 @@ export default function Home() {
         {loading ? (
           <div
             data-testid="recommendations-loading"
+            aria-busy="true"
             className="my-8 space-y-10"
           >
             {[1, 2].map((rowIndex) => (
@@ -81,8 +99,12 @@ export default function Home() {
             />
           </div>
         ) : (
-          sections.map((section) => (
-            <RecommendationSection key={section.key} section={section} />
+          sections.map((section, idx) => (
+            <RecommendationSection
+              key={section.key}
+              section={section}
+              isFirst={idx === 0}
+            />
           ))
         )}
 

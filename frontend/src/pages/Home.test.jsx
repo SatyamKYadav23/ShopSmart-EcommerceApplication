@@ -335,4 +335,79 @@ describe('Home page', () => {
     expect(screen.queryByText('Sign in for picks made for you')).not.toBeInTheDocument();
     expect(screen.getByTestId('recommendations-loading')).toBeInTheDocument();
   });
+
+  it('quiet refetch keeps old rows visible while loading, then swaps new ones', () => {
+    AuthContextModule.useAuth.mockReturnValue({
+      isAuthenticated: true,
+      user: { name: 'Alice' },
+    });
+
+    let recState = {
+      data: {
+        personalized: true,
+        sections: [mockTrendingSection],
+      },
+      loading: false,
+      error: null,
+      reload: vi.fn(),
+      quietReload: vi.fn(),
+      lastLoadedAt: Date.now(),
+      isRefreshing: false,
+    };
+
+    useHomeRecommendationsModule.default.mockImplementation(() => recState);
+
+    const { rerender } = render(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+
+    // Initial item is visible
+    expect(screen.getByText('Smart Watch')).toBeInTheDocument();
+    expect(screen.queryByTestId('recommendations-loading')).not.toBeInTheDocument();
+
+    // Now quiet reload is in flight (isRefreshing: true, loading: false)
+    recState = {
+      ...recState,
+      isRefreshing: true,
+    };
+    rerender(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+
+    // Old rows MUST remain visible, NO skeletons flashing
+    expect(screen.getByText('Smart Watch')).toBeInTheDocument();
+    expect(screen.queryByTestId('recommendations-loading')).not.toBeInTheDocument();
+
+    // Quiet reload finishes with updated recommendations
+    const updatedSection = {
+      key: 'TRENDING',
+      title: 'Trending Now',
+      items: [
+        { id: 999, name: 'Ultra Wireless Earbuds', price: 4999, categoryId: 1, reason: 'Trending today' },
+      ],
+    };
+    recState = {
+      ...recState,
+      data: {
+        personalized: true,
+        sections: [updatedSection],
+      },
+      isRefreshing: false,
+      lastLoadedAt: Date.now(),
+    };
+    rerender(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+
+    // Old item swapped out for new item, still no skeleton flash
+    expect(screen.queryByText('Smart Watch')).not.toBeInTheDocument();
+    expect(screen.getByText('Ultra Wireless Earbuds')).toBeInTheDocument();
+    expect(screen.queryByTestId('recommendations-loading')).not.toBeInTheDocument();
+  });
 });

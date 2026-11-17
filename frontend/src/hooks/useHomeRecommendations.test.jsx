@@ -143,4 +143,53 @@ describe('useHomeRecommendations hook', () => {
     });
     expect(recommendationsApi.getHomeRecommendations).toHaveBeenCalledTimes(2);
   });
+
+  it('quietReload fetches fresh recommendations without setting loading to true', async () => {
+    AuthContextModule.useAuth.mockReturnValue({
+      status: 'guest',
+      user: null,
+      isAuthenticated: false,
+    });
+
+    let hookResult;
+    recommendationsApi.getHomeRecommendations.mockResolvedValueOnce({
+      personalized: false,
+      sections: [{ key: 'OLD', title: 'Old Section', items: [] }],
+    });
+
+    render(<HookConsumer onResult={(res) => { hookResult = res; }} />);
+
+    await waitFor(() => {
+      expect(hookResult.data?.sections[0]?.title).toBe('Old Section');
+      expect(hookResult.loading).toBe(false);
+      expect(hookResult.lastLoadedAt).toBeGreaterThan(0);
+    });
+
+    let resolveQuiet;
+    const quietPromise = new Promise((resolve) => {
+      resolveQuiet = resolve;
+    });
+    recommendationsApi.getHomeRecommendations.mockImplementationOnce(() => quietPromise);
+
+    await act(async () => {
+      hookResult.quietReload();
+    });
+
+    // While in flight, loading must remain false and data remains visible
+    expect(hookResult.loading).toBe(false);
+    expect(hookResult.isRefreshing).toBe(true);
+    expect(hookResult.data?.sections[0]?.title).toBe('Old Section');
+
+    await act(async () => {
+      resolveQuiet({
+        personalized: false,
+        sections: [{ key: 'NEW', title: 'New Section', items: [] }],
+      });
+    });
+
+    await waitFor(() => {
+      expect(hookResult.isRefreshing).toBe(false);
+      expect(hookResult.data?.sections[0]?.title).toBe('New Section');
+    });
+  });
 });

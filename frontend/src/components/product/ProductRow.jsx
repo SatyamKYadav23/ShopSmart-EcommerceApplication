@@ -11,6 +11,8 @@ export default function ProductRow({
   loading = false,
   seeAllTo,
   className = '',
+  eagerFirstCount = 0,
+  hideHeader = false,
 }) {
   const scrollContainerRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -44,16 +46,30 @@ export default function ProductRow({
     return null;
   }
 
-  const isSection = Boolean(title);
+  const headingId = title
+    ? `row-heading-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+    : undefined;
+  const isSection = Boolean(title) && !hideHeader;
   const Tag = isSection ? 'section' : 'div';
-  const tagProps = isSection ? { 'aria-label': title } : {};
+  const tagProps = isSection
+    ? { 'aria-labelledby': headingId }
+    : title
+    ? { 'aria-label': title }
+    : {};
+
+  const prevAriaLabel = title ? `Scroll ${title} left` : 'Previous products';
+  const nextAriaLabel = title ? `Scroll ${title} right` : 'Next products';
+  const scrollRegionLabel = title ? `${title} items` : 'Product items';
 
   return (
     <Tag className={cn('relative', isSection && 'my-8', className)} {...tagProps}>
       {/* Header */}
-      {title && (
+      {title && !hideHeader && (
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          <h2
+            id={headingId}
+            className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight"
+          >
             {title}
           </h2>
 
@@ -74,7 +90,7 @@ export default function ProductRow({
                 type="button"
                 onClick={() => handleScroll('left')}
                 disabled={!canScrollLeft}
-                aria-label="Previous products"
+                aria-label={prevAriaLabel}
                 className={cn(
                   'p-2 rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition-colors',
                   'hover:bg-slate-50 hover:text-slate-900',
@@ -88,7 +104,7 @@ export default function ProductRow({
                 type="button"
                 onClick={() => handleScroll('right')}
                 disabled={!canScrollRight}
-                aria-label="Next products"
+                aria-label={nextAriaLabel}
                 className={cn(
                   'p-2 rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition-colors',
                   'hover:bg-slate-50 hover:text-slate-900',
@@ -118,7 +134,11 @@ export default function ProductRow({
         <div
           ref={scrollContainerRef}
           onScroll={updateScrollState}
-          className="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 pt-1 px-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          role="region"
+          tabIndex={0}
+          aria-label={scrollRegionLabel}
+          aria-busy={loading ? 'true' : undefined}
+          className="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 pt-1 px-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl"
         >
           {loading
             ? Array.from({ length: 4 }).map((_, index) => (
@@ -129,12 +149,16 @@ export default function ProductRow({
                   <ProductCardSkeleton />
                 </div>
               ))
-            : products.map((product) => (
+            : products.map((product, index) => (
                 <div
                   key={product.id}
                   className="w-60 sm:w-64 md:w-72 shrink-0 snap-start"
                 >
-                  <ProductCard product={product} reason={product.reason} />
+                  <ProductCard
+                    product={product}
+                    reason={product.reason}
+                    eager={index < eagerFirstCount}
+                  />
                 </div>
               ))}
         </div>

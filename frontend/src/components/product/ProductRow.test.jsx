@@ -98,8 +98,8 @@ describe('ProductRow component', () => {
       </MemoryRouter>
     );
 
-    const prevBtn = screen.getByRole('button', { name: 'Previous products' });
-    const nextBtn = screen.getByRole('button', { name: 'Next products' });
+    const prevBtn = screen.getByRole('button', { name: 'Scroll Trending Now left' });
+    const nextBtn = screen.getByRole('button', { name: 'Scroll Trending Now right' });
 
     expect(prevBtn).toBeInTheDocument();
     expect(nextBtn).toBeInTheDocument();
@@ -122,5 +122,44 @@ describe('ProductRow component', () => {
     expect(nextBtn).toBeEnabled();
     fireEvent.click(nextBtn);
     expect(scrollBySpy).toHaveBeenCalled();
+  });
+
+  it('has accessible region, aria-busy when loading, and aria-labelledby for section', () => {
+    const { rerender } = render(
+      <MemoryRouter>
+        <ProductRow
+          title="Trending Now"
+          products={[]}
+          loading={true}
+        />
+      </MemoryRouter>
+    );
+
+    const region = screen.getByRole('region', { name: 'Trending Now items' });
+    expect(region).toBeInTheDocument();
+    expect(region).toHaveAttribute('tabindex', '0');
+    expect(region).toHaveAttribute('aria-busy', 'true');
+
+    rerender(
+      <MemoryRouter>
+        <ProductRow
+          title="Trending Now"
+          products={[
+            { ...mockProducts[0], imageUrl: 'https://example.com/mouse.jpg' },
+            { ...mockProducts[1], imageUrl: 'https://example.com/keyboard.jpg' },
+          ]}
+          loading={false}
+          eagerFirstCount={1}
+        />
+      </MemoryRouter>
+    );
+
+    const heading = screen.getByRole('heading', { level: 2, name: 'Trending Now' });
+    const section = heading.closest('section');
+    expect(section).toHaveAttribute('aria-labelledby', heading.id);
+
+    const images = screen.getAllByRole('img');
+    expect(images[0]).toHaveAttribute('loading', 'eager');
+    expect(images[1]).toHaveAttribute('loading', 'lazy');
   });
 });

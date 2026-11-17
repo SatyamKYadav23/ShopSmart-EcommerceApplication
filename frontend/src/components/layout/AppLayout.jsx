@@ -1,11 +1,14 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
 import CategoryBar from './CategoryBar';
 import Footer from './Footer';
 import ScrollToTop from './ScrollToTop';
+import ErrorBoundary from '../ErrorBoundary';
 
 export default function AppLayout() {
+  const location = useLocation();
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       {/* Skip to main content link for keyboard accessibility */}
@@ -21,7 +24,9 @@ export default function AppLayout() {
       <CategoryBar />
 
       <main id="main-content" className="flex-1 min-h-[calc(100vh-20rem)] flex flex-col">
-        <Outlet />
+        <ErrorBoundary location={location}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
 
       <Footer />

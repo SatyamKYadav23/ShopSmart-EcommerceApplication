@@ -485,16 +485,20 @@ describe('ProductDetail page', () => {
     );
 
     await screen.findByRole('heading', { level: 1, name: 'Pro Wireless Keyboard' });
-    expect(eventsApi.sendEvent).toHaveBeenCalledTimes(1);
-    expect(eventsApi.sendEvent).toHaveBeenCalledWith(42, 'VIEW');
+    await waitFor(() => {
+      expect(eventsApi.sendEvent).toHaveBeenCalledTimes(1);
+      expect(eventsApi.sendEvent).toHaveBeenCalledWith(42, 'VIEW');
+    });
 
     await act(async () => {
       navigate('/products/99');
     });
 
     await screen.findByRole('heading', { level: 1, name: 'Wireless Mouse' });
-    expect(eventsApi.sendEvent).toHaveBeenCalledTimes(2);
-    expect(eventsApi.sendEvent).toHaveBeenLastCalledWith(99, 'VIEW');
+    await waitFor(() => {
+      expect(eventsApi.sendEvent).toHaveBeenCalledTimes(2);
+      expect(eventsApi.sendEvent).toHaveBeenLastCalledWith(99, 'VIEW');
+    });
   });
 
   it('a 404 or a load failure sends nothing', async () => {

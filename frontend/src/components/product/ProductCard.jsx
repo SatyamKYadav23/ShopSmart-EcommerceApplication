@@ -13,7 +13,11 @@ import { useToast } from '../ui/Toast';
 import useRequireAuth from '../../hooks/useRequireAuth';
 import cn from '../../utils/cn';
 
-export default function ProductCard({ product, reason: propReason }) {
+export default function ProductCard({
+  product,
+  reason: propReason,
+  eager = false,
+}) {
   const [imgError, setImgError] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
 
@@ -65,7 +69,8 @@ export default function ProductCard({ product, reason: propReason }) {
             <img
               src={product.imageUrl}
               alt={product.name}
-              loading="lazy"
+              loading={eager ? 'eager' : 'lazy'}
+              fetchPriority={eager ? 'high' : undefined}
               onError={() => setImgError(true)}
               className={cn(
                 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300',

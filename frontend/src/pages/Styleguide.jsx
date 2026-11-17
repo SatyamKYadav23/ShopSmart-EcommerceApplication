@@ -24,6 +24,11 @@ import QuantityStepper from '../components/ui/QuantityStepper';
 import PriceTag from '../components/ui/PriceTag';
 import Card from '../components/ui/Card';
 import { useToast } from '../components/ui/Toast';
+import ErrorBoundary from '../components/ErrorBoundary';
+
+function ExplodingComponent() {
+  throw new Error('Simulated render error from Styleguide demo');
+}
 
 export default function Styleguide() {
   const toast = useToast();
@@ -32,6 +37,7 @@ export default function Styleguide() {
   const [paginationPage, setPaginationPage] = useState(0);
   const [interactiveRating, setInteractiveRating] = useState(3);
   const [stepperValue, setStepperValue] = useState(1);
+  const [triggerError, setTriggerError] = useState(false);
 
   return (
     <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -573,6 +579,36 @@ export default function Styleguide() {
                 </div>
               </div>
             </div>
+          </Card>
+        </section>
+
+        {/* 11. Error Boundary Demo */}
+        <section className="space-y-6">
+          <div>
+            <h2 className="text-2xl font-bold text-slate-900">11. Error boundary demo</h2>
+            <p className="text-sm text-slate-500">
+              Graceful fallback when an unhandled error occurs during component render.
+            </p>
+          </div>
+
+          <Card className="p-6">
+            <ErrorBoundary>
+              {triggerError ? (
+                <ExplodingComponent />
+              ) : (
+                <div className="space-y-4">
+                  <p className="text-sm text-slate-600">
+                    Click the button below to simulate an uncaught rendering error inside an ErrorBoundary.
+                  </p>
+                  <Button
+                    variant="danger"
+                    onClick={() => setTriggerError(true)}
+                  >
+                    Trigger render error
+                  </Button>
+                </div>
+              )}
+            </ErrorBoundary>
           </Card>
         </section>
       </div>
