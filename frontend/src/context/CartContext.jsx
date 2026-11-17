@@ -16,6 +16,7 @@ import {
 import { useAuth } from './AuthContext';
 import { useToast } from '../components/ui/Toast';
 import { getErrorMessage } from '../utils/errors';
+import useTrackEvent from '../hooks/useTrackEvent';
 
 const EMPTY_CART = { items: [], subtotal: 0, itemCount: 0 };
 
@@ -37,6 +38,7 @@ export function CartProvider({ children }) {
   const { isAuthenticated } = useAuth();
   const [prevAuth, setPrevAuth] = useState(isAuthenticated);
   const toast = useToast();
+  const track = useTrackEvent();
 
   if (isAuthenticated !== prevAuth) {
     setPrevAuth(isAuthenticated);
@@ -102,13 +104,19 @@ export function CartProvider({ children }) {
         const updated = await addCartItem(productId, quantity);
         setCart(updated || EMPTY_CART);
         setError(null);
+        try {
+          const id = typeof productId === 'number' ? productId : Number(productId);
+          track(id, 'CART');
+        } catch {
+          // fire-and-forget
+        }
         return updated;
       } catch (err) {
         toast.error(getErrorMessage(err));
         throw err;
       }
     },
-    [toast]
+    [toast, track]
   );
 
   const updateItem = useCallback(

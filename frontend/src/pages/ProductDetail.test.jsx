@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import ProductDetail from './ProductDetail';
 import * as productsApi from '../api/products';
@@ -10,6 +10,9 @@ import * as AuthContextModule from '../context/AuthContext';
 import * as CartContextModule from '../context/CartContext';
 import * as WishlistContextModule from '../context/WishlistContext';
 import * as ToastModule from '../components/ui/Toast';
+import * as eventsApi from '../api/events';
+import { TOKEN_KEY } from '../utils/constants';
+import { resetTracker } from '../tracking/tracker';
 
 vi.mock('../api/products', () => ({
   getProduct: vi.fn(),
@@ -42,6 +45,10 @@ vi.mock('../components/ui/Toast', () => ({
   useToast: vi.fn(),
 }));
 
+vi.mock('../api/events', () => ({
+  sendEvent: vi.fn(),
+}));
+
 describe('ProductDetail page', () => {
   const mockProduct = {
     id: 42,
@@ -67,6 +74,8 @@ describe('ProductDetail page', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
+    resetTracker();
 
     mockToast = {
       success: vi.fn(),
@@ -424,5 +433,99 @@ describe('ProductDetail page', () => {
       mockObserverCallback?.([{ isIntersecting: false }]);
     });
     expect(screen.getByTestId('sticky-add-bar')).toBeInTheDocument();
+  });
+
+  it('sends exactly one VIEW per product id even under StrictMode', async () => {
+    localStorage.setItem(TOKEN_KEY, 'test-token');
+    eventsApi.sendEvent.mockResolvedValue({});
+
+    render(
+      <React.StrictMode>
+        <MemoryRouter initialEntries={['/products/42']}>
+          <Routes>
+            <Route path="/products/:id" element={<ProductDetail />} />
+          </Routes>
+        </MemoryRouter>
+      </React.StrictMode>
+    );
+
+    await screen.findByRole('heading', { level: 1, name: 'Pro Wireless Keyboard' });
+
+    expect(eventsApi.sendEvent).toHaveBeenCalledTimes(1);
+    expect(eventsApi.sendEvent).toHaveBeenCalledWith(42, 'VIEW');
+  });
+
+  it('navigating to a different product id sends a new VIEW event', async () => {
+    localStorage.setItem(TOKEN_KEY, 'test-token');
+    eventsApi.sendEvent.mockResolvedValue({});
+
+    const secondProduct = { ...mockProduct, id: 99, name: 'Wireless Mouse' };
+    productsApi.getProduct.mockImplementation((id) => {
+      if (id === 42) return Promise.resolve(mockProduct);
+      if (id === 99) return Promise.resolve(secondProduct);
+      return Promise.reject(new Error('Not found'));
+    });
+
+    let navigate;
+    function NavigateHelper() {
+      navigate = useNavigate();
+      return null;
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/products/42']}>
+        <NavigateHelper />
+        <Routes>
+          <Route path="/products/:id" element={<ProductDetail />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await screen.findByRole('heading', { level: 1, name: 'Pro Wireless Keyboard' });
+    expect(eventsApi.sendEvent).toHaveBeenCalledTimes(1);
+    expect(eventsApi.sendEvent).toHaveBeenCalledWith(42, 'VIEW');
+
+    await act(async () => {
+      navigate('/products/99');
+    });
+
+    await screen.findByRole('heading', { level: 1, name: 'Wireless Mouse' });
+    expect(eventsApi.sendEvent).toHaveBeenCalledTimes(2);
+    expect(eventsApi.sendEvent).toHaveBeenLastCalledWith(99, 'VIEW');
+  });
+
+  it('a 404 or a load failure sends nothing', async () => {
+    localStorage.setItem(TOKEN_KEY, 'test-token');
+    productsApi.getProduct.mockRejectedValueOnce({
+      response: { status: 404, data: { message: 'Not found' } },
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/products/404']}>
+        <Routes>
+          <Route path="/products/:id" element={<ProductDetail />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await screen.findByText('Product not found');
+    expect(eventsApi.sendEvent).not.toHaveBeenCalled();
+  });
+
+  it('a rejecting tracker never affects the page', async () => {
+    localStorage.setItem(TOKEN_KEY, 'test-token');
+    eventsApi.sendEvent.mockRejectedValueOnce(new Error('Tracker failed'));
+
+    render(
+      <MemoryRouter initialEntries={['/products/42']}>
+        <Routes>
+          <Route path="/products/:id" element={<ProductDetail />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await screen.findByRole('heading', { level: 1, name: 'Pro Wireless Keyboard' });
+    expect(eventsApi.sendEvent).toHaveBeenCalledWith(42, 'VIEW');
+    expect(screen.getAllByRole('button', { name: /Add to cart/i })[0]).toBeInTheDocument();
   });
 });

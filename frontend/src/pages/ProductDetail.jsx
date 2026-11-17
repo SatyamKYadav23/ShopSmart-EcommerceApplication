@@ -17,6 +17,7 @@ import StickyAddBar from '../components/product/StickyAddBar';
 import useFetch from '../hooks/useFetch';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import useRequireAuth from '../hooks/useRequireAuth';
+import useTrackEvent from '../hooks/useTrackEvent';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -37,6 +38,8 @@ export default function ProductDetail() {
   const { isAuthenticated } = useAuth();
   const { cart, addToCart } = useCart();
   const { isWishlisted, toggle: toggleWishlist } = useWishlist();
+  const track = useTrackEvent();
+  const trackedIdRef = useRef(null);
 
   const mainAddBtnRef = useRef(null);
   const [imgError, setImgError] = useState(false);
@@ -72,6 +75,18 @@ export default function ProductDetail() {
 
   // Set document title
   useDocumentTitle(product?.name);
+
+  // Track product view (fire-and-forget, exactly once per product per visit)
+  useEffect(() => {
+    if (product?.id && trackedIdRef.current !== product.id) {
+      trackedIdRef.current = product.id;
+      try {
+        track(product.id, 'VIEW');
+      } catch {
+        // fire-and-forget
+      }
+    }
+  }, [product?.id, track]);
 
   // Refresh reviews page 0
   const fetchInitialReviews = useCallback(async () => {

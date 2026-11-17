@@ -9,6 +9,7 @@ import React, {
 import { me, login as apiLogin, register as apiRegister } from '../api/auth';
 import { TOKEN_KEY } from '../utils/constants';
 import { useToast } from '../components/ui/Toast';
+import { resetTracker } from '../tracking/tracker';
 
 const AuthContext = createContext(null);
 
@@ -82,6 +83,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem(TOKEN_KEY);
     setUser(null);
     setStatus('guest');
+    resetTracker();
   }, []);
 
   useEffect(() => {
@@ -89,6 +91,7 @@ export function AuthProvider({ children }) {
       const wasAuthenticated = statusRef.current === 'authenticated';
       setUser(null);
       setStatus('guest');
+      resetTracker();
       if (wasAuthenticated) {
         toast.info('Your session expired. Please log in again.');
       }

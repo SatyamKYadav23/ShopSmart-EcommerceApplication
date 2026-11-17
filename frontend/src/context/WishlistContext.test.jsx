@@ -5,12 +5,18 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { WishlistProvider, useWishlist } from './WishlistContext';
 import * as wishlistApi from '../api/wishlist';
 import * as AuthContextModule from './AuthContext';
+import * as eventsApi from '../api/events';
 import { ToastProvider } from '../components/ui/Toast';
+import { TOKEN_KEY } from '../utils/constants';
 
 vi.mock('../api/wishlist', () => ({
   getWishlistIds: vi.fn(),
   addToWishlist: vi.fn(),
   removeFromWishlist: vi.fn(),
+}));
+
+vi.mock('../api/events', () => ({
+  sendEvent: vi.fn(),
 }));
 
 vi.mock('./AuthContext', () => ({
@@ -52,6 +58,7 @@ function renderWithProviders(authValue, initialPath = '/') {
 describe('WishlistContext', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
   });
 
   it('loads wishlist product ids when user is authenticated', async () => {
@@ -123,5 +130,43 @@ describe('WishlistContext', () => {
     expect(screen.getByTestId('current-path')).toHaveTextContent('/login');
     expect(wishlistApi.addToWishlist).not.toHaveBeenCalled();
     expect(wishlistApi.removeFromWishlist).not.toHaveBeenCalled();
+  });
+
+  it('tracks WISHLIST after a successful add, not on removal and not after a rolled-back toggle', async () => {
+    localStorage.setItem(TOKEN_KEY, 'test-token');
+    wishlistApi.getWishlistIds.mockResolvedValueOnce([10]);
+    wishlistApi.addToWishlist.mockResolvedValueOnce({});
+    wishlistApi.removeFromWishlist.mockResolvedValueOnce({});
+
+    renderWithProviders({ isAuthenticated: true, user: { name: 'Alice' } });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('is-10')).toHaveTextContent('yes');
+    });
+
+    // 1. Successful add (product 99 was not wishlisted)
+    await act(async () => {
+      screen.getByText('Toggle 99').click();
+    });
+    expect(eventsApi.sendEvent).toHaveBeenCalledWith(99, 'WISHLIST');
+    expect(eventsApi.sendEvent).toHaveBeenCalledTimes(1);
+
+    // 2. Removal (product 10 was wishlisted)
+    eventsApi.sendEvent.mockClear();
+    await act(async () => {
+      screen.getByText('Toggle 10').click();
+    });
+    expect(wishlistApi.removeFromWishlist).toHaveBeenCalledWith(10);
+    expect(eventsApi.sendEvent).not.toHaveBeenCalled();
+
+    // 3. Rolled-back toggle on error (attempting to add product 99 which fails)
+    eventsApi.sendEvent.mockClear();
+    // 99 was added earlier, but let's toggle a new one: say 99 is toggled again or another
+    wishlistApi.addToWishlist.mockRejectedValueOnce(new Error('Network error'));
+    // Since 10 was removed, toggling 10 tries to add it back
+    await act(async () => {
+      screen.getByText('Toggle 10').click();
+    });
+    expect(eventsApi.sendEvent).not.toHaveBeenCalled();
   });
 });

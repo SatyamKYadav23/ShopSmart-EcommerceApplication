@@ -4,7 +4,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { CartProvider, useCart } from './CartContext';
 import * as cartApi from '../api/cart';
 import * as AuthContextModule from './AuthContext';
+import * as eventsApi from '../api/events';
 import { ToastProvider } from '../components/ui/Toast';
+import { TOKEN_KEY } from '../utils/constants';
 
 vi.mock('../api/cart', () => ({
   getCart: vi.fn(),
@@ -12,6 +14,10 @@ vi.mock('../api/cart', () => ({
   updateCartItem: vi.fn(),
   removeCartItem: vi.fn(),
   clearCart: vi.fn(),
+}));
+
+vi.mock('../api/events', () => ({
+  sendEvent: vi.fn(),
 }));
 
 vi.mock('./AuthContext', () => ({
@@ -51,6 +57,7 @@ function renderWithProviders(authValue) {
 describe('CartContext', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
   });
 
   it('loads the cart when user is authenticated', async () => {
@@ -160,5 +167,38 @@ describe('CartContext', () => {
     });
 
     expect(screen.getByTestId('cart-error')).toHaveTextContent('Server unavailable');
+  });
+
+  it('tracks CART after a successful add and not after a failed one', async () => {
+    localStorage.setItem(TOKEN_KEY, 'test-token');
+    cartApi.getCart.mockResolvedValueOnce({
+      items: [],
+      subtotal: 0,
+      itemCount: 0,
+    });
+    cartApi.addCartItem.mockResolvedValueOnce({
+      items: [{ id: 1, productId: 101, quantity: 1, lineTotal: 250 }],
+      subtotal: 250,
+      itemCount: 1,
+    });
+
+    renderWithProviders({ isAuthenticated: true, user: { name: 'Alice' } });
+
+    await act(async () => {
+      screen.getByText('Add Item').click();
+    });
+
+    expect(eventsApi.sendEvent).toHaveBeenCalledWith(101, 'CART');
+    expect(eventsApi.sendEvent).toHaveBeenCalledTimes(1);
+
+    // Now test a failed add
+    eventsApi.sendEvent.mockClear();
+    cartApi.addCartItem.mockRejectedValueOnce(new Error('Add failed'));
+
+    await act(async () => {
+      screen.getByText('Add Item').click();
+    });
+
+    expect(eventsApi.sendEvent).not.toHaveBeenCalled();
   });
 });

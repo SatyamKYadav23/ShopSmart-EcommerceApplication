@@ -15,6 +15,7 @@ import {
 import { useAuth } from './AuthContext';
 import { useToast } from '../components/ui/Toast';
 import { getErrorMessage } from '../utils/errors';
+import useTrackEvent from '../hooks/useTrackEvent';
 
 const WishlistContext = createContext(null);
 
@@ -34,6 +35,7 @@ export function WishlistProvider({ children }) {
   const [prevAuth, setPrevAuth] = useState(isAuthenticated);
   const toast = useToast();
   const navigate = useNavigate();
+  const track = useTrackEvent();
 
   if (isAuthenticated !== prevAuth) {
     setPrevAuth(isAuthenticated);
@@ -101,6 +103,11 @@ export function WishlistProvider({ children }) {
           await removeFromWishlist(id);
         } else {
           await addToWishlist(id);
+          try {
+            track(id, 'WISHLIST');
+          } catch {
+            // fire-and-forget
+          }
         }
       } catch (error) {
         // Rollback
@@ -117,7 +124,7 @@ export function WishlistProvider({ children }) {
         throw error;
       }
     },
-    [isAuthenticated, wishlistIds, toast, navigate]
+    [isAuthenticated, wishlistIds, toast, navigate, track]
   );
 
   const value = useMemo(
