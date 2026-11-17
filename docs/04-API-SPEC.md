@@ -35,9 +35,14 @@ Status codes: 200, 201, 204, 400 (validation), 401, 403, 404, 409 (conflict), 50
 | POST 🛡 | /products | ProductRequest | 201 ProductDetail |
 | PUT 🛡 | /products/{id} | ProductRequest | ProductDetail |
 | DELETE 🛡 | /products/{id} | – | 204 (soft delete: active=false) |
+| GET 🛡 | /admin/products | query: `q, categoryId, status (active,inactive,all; default all), sort (newest,name_asc,price_asc,price_desc,stock_asc,popular; default newest), page (default 0), size (default 10, range 1..50)` | PageResponse<AdminProductSummary> |
+| GET 🛡 | /admin/products/{id} | – | AdminProductDetail |
+| POST 🛡 | /admin/products/{id}/restore | – | AdminProductDetail |
 
 ProductSummary: `{id,name,price,brand,categoryId,categoryName,imageUrl,avgRating,ratingCount,stock}`
 ProductDetail: ProductSummary + `{description, viewCount, purchaseCount, createdAt}`
+AdminProductSummary: `{id,name,brand,categoryId,categoryName,price,stock,active,imageUrl,avgRating,ratingCount,viewCount,purchaseCount,createdAt}`
+AdminProductDetail: ProductDetail + `{active}`
 ProductRequest: `{name,description,price,brand,categoryId,stock,imageUrl}`
 
 ## 4. Cart 🔒
@@ -242,7 +247,32 @@ HomeRecommendations:
 Guests / cold start: `personalized=false`, only TRENDING and NEW_ARRIVALS.
 
 ## 10. Admin Stats 🛡
-| GET | /admin/stats | – | `{totalUsers,totalOrders,totalRevenue,lowStockCount,topProducts:[{productId,name,purchaseCount}], ordersByStatus:{...}}` |
+| GET | /admin/stats | – | AdminStats |
+
+AdminStats:
+```json
+{
+  "totalUsers": 11,
+  "totalOrders": 0,
+  "totalRevenue": 0.00,
+  "lowStockThreshold": 5,
+  "lowStockCount": 14,
+  "ordersByStatus": { "PLACED": 0, "SHIPPED": 0, "DELIVERED": 0, "CANCELLED": 0 },
+  "topProducts": [ { "productId": 1, "name": "...", "imageUrl": "...", "purchaseCount": 0 } ],
+  "lowStockProducts": [ { "productId": 2, "name": "...", "stock": 2 } ],
+  "salesLast7Days": [ { "date": "2026-11-12", "orderCount": 0, "revenue": 0.00 } ]
+}
+```
+Rules:
+- ADMIN only via `@PreAuthorize("hasRole('ADMIN')")`; anonymous returns 401, non-admin returns 403.
+- `totalRevenue`: sum of `total_amount` for non-CANCELLED orders, scale 2, 0.00 when none.
+- `lowStockThreshold`: integer from property `shopsmart.admin.low-stock-threshold` (default 5).
+- `lowStockCount`: ACTIVE products with `stock <= threshold` (includes stock 0).
+- `ordersByStatus`: map containing all four statuses (`PLACED`, `SHIPPED`, `DELIVERED`, `CANCELLED`), 0 when none.
+- `topProducts`: top 5 ACTIVE products by `purchase_count desc, id asc` (`productId`, `name`, `imageUrl`, `purchaseCount`).
+- `lowStockProducts`: up to 10 ACTIVE products with `stock <= threshold` ordered by `stock asc, id asc` (`productId`, `name`, `stock`).
+- `salesLast7Days`: exactly 7 entries, oldest first, for last 7 calendar days in UTC including today (`date` in `yyyy-MM-dd`, `orderCount`, `revenue` for non-cancelled orders, zero-filled for empty days).
+- All queries aggregate only (at most 8 SQL statements per call).
 
 ## 11. Swagger
 Expose OpenAPI UI at `/swagger-ui.html` (springdoc-openapi) in dev profile.

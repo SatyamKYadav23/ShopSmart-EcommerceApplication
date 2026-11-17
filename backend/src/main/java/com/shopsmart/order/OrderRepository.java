@@ -10,6 +10,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -34,4 +36,18 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @EntityGraph(attributePaths = {"user"})
     @Query("SELECT o FROM Order o")
     Page<Order> findAllWithUser(Pageable pageable);
+
+    @Query("SELECT o.status, COUNT(o), COALESCE(SUM(o.totalAmount), 0) FROM Order o GROUP BY o.status")
+    List<Object[]> aggregateOrderStatusStats();
+
+    @Query(value = "SELECT to_char(o.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day_str, " +
+                   "COUNT(o.id) AS order_count, " +
+                   "COALESCE(SUM(o.total_amount), 0.00) AS total_revenue " +
+                   "FROM orders o " +
+                   "WHERE o.status != 'CANCELLED' " +
+                   "AND o.created_at >= CAST(:startInstant AS timestamptz) " +
+                   "AND o.created_at < CAST(:endInstant AS timestamptz) " +
+                   "GROUP BY to_char(o.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD')",
+           nativeQuery = true)
+    List<Object[]> aggregateSalesLast7Days(@Param("startInstant") Instant startInstant, @Param("endInstant") Instant endInstant);
 }

@@ -1,5 +1,7 @@
 package com.shopsmart.product;
 
+import com.shopsmart.admin.dto.LowStockProductSummary;
+import com.shopsmart.admin.dto.TopProductSummary;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -78,4 +80,15 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
     List<Product> findCandidatesInCategories(@Param("categoryIds") Collection<Long> categoryIds);
 
     List<Product> findByCategoryId(Long categoryId);
+
+    @Query("SELECT COUNT(p) FROM Product p WHERE p.active = true AND p.stock <= :threshold")
+    long countLowStockProducts(@Param("threshold") int threshold);
+
+    @Query("SELECT new com.shopsmart.admin.dto.TopProductSummary(p.id, p.name, p.imageUrl, p.purchaseCount) " +
+           "FROM Product p WHERE p.active = true ORDER BY p.purchaseCount DESC, p.id ASC")
+    List<TopProductSummary> findTopProducts(Pageable pageable);
+
+    @Query("SELECT new com.shopsmart.admin.dto.LowStockProductSummary(p.id, p.name, p.stock) " +
+           "FROM Product p WHERE p.active = true AND p.stock <= :threshold ORDER BY p.stock ASC, p.id ASC")
+    List<LowStockProductSummary> findLowStockProducts(@Param("threshold") int threshold, Pageable pageable);
 }

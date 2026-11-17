@@ -264,8 +264,6 @@ class AuthIntegrationTest {
         String adminToken = jwtService.generateToken(998L, "admin@example.com", Role.ADMIN);
         mockMvc.perform(get("/api/admin/stats")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.error").value("Not Found"));
+                .andExpect(status().isOk());
     }
 }
