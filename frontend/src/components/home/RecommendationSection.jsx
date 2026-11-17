@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import ProductRow from '../product/ProductRow';
+import ProductGrid from '../product/ProductGrid';
 
 const SUBTITLES = {
   RECOMMENDED_FOR_YOU: 'Based on what you browse, save and buy',
@@ -29,6 +29,7 @@ function getSeeAllTarget(key, items) {
 export default function RecommendationSection({
   section,
   isFirst = false,
+  eagerFirstCount = 0,
   eagerFirst = 0,
 }) {
   if (!section || !Array.isArray(section.items) || section.items.length === 0) {
@@ -38,7 +39,8 @@ export default function RecommendationSection({
   const { key, title, items } = section;
   const subtitle = SUBTITLES[key] || '';
   const seeAllTo = getSeeAllTarget(key, items);
-  const headingId = `section-${key?.toLowerCase().replace(/_/g, '-') || 'rec'}`;
+  const headingId = `section-${key?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'rec'}`;
+  const effectiveEager = eagerFirstCount || eagerFirst || (isFirst ? 4 : 0);
 
   return (
     <section aria-labelledby={headingId} className="my-10 animate-fade-rise">
@@ -66,11 +68,10 @@ export default function RecommendationSection({
         )}
       </div>
 
-      <ProductRow
-        title={title}
-        hideHeader
+      <ProductGrid
         products={items}
-        eagerFirstCount={eagerFirst || (isFirst ? 4 : 0)}
+        columns={4}
+        eagerFirstCount={effectiveEager}
       />
     </section>
   );

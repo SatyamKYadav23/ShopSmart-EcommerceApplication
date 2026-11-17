@@ -4,7 +4,7 @@ import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import ErrorState from '../components/ui/ErrorState';
-import ProductCardSkeleton from '../components/ui/ProductCardSkeleton';
+import ProductGrid from '../components/product/ProductGrid';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { useAuth } from '../context/AuthContext';
 import useHomeRecommendations from '../hooks/useHomeRecommendations';
@@ -65,19 +65,13 @@ export default function Home() {
             aria-busy="true"
             className="my-8 space-y-10"
           >
-            {[1, 2].map((rowIndex) => (
-              <div key={rowIndex} className="space-y-4">
+            {[1, 2].map((sectionIndex) => (
+              <div key={sectionIndex} className="space-y-4">
                 <div className="space-y-2">
                   <div className="h-7 w-48 bg-slate-200 rounded-lg animate-pulse" />
                   <div className="h-4 w-72 bg-slate-100 rounded-md animate-pulse" />
                 </div>
-                <div className="flex gap-4 overflow-x-hidden pt-1 pb-4">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="w-60 sm:w-64 md:w-72 shrink-0">
-                      <ProductCardSkeleton />
-                    </div>
-                  ))}
-                </div>
+                <ProductGrid loading={true} skeletonCount={8} columns={4} />
               </div>
             ))}
           </div>

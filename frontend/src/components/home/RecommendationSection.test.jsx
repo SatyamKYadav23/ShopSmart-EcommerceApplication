@@ -142,4 +142,59 @@ describe('RecommendationSection component', () => {
     const seeAll = screen.getByRole('link', { name: /see all/i });
     expect(seeAll).toHaveAttribute('href', '/products?categoryId=5');
   });
+
+  it('renders exactly all items in a responsive 2 / 3 / 4 column grid without scroll buttons or scroller region', () => {
+    function makeItems(count) {
+      return Array.from({ length: count }).map((_, i) => ({
+        id: i + 1,
+        name: `Product ${i + 1}`,
+        price: (i + 1) * 100,
+        categoryId: 1,
+        imageUrl: `https://example.com/p${i + 1}.jpg`,
+      }));
+    }
+
+    // 1. With 12 items
+    const { rerender } = render(
+      <MemoryRouter>
+        <RecommendationSection
+          section={{ key: 'TRENDING', title: 'Trending Now', items: makeItems(12) }}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(12);
+    // The section itself is a landmark section labelled by its heading, but there is no inner scroll region
+    const sectionEl = screen.getByRole('heading', { level: 2, name: 'Trending Now' }).closest('section');
+    expect(sectionEl.querySelector('[role="region"]')).toBeNull();
+    expect(sectionEl.querySelector('.overflow-x-auto')).toBeNull();
+    expect(screen.queryByRole('button', { name: /scroll.*left/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /scroll.*right/i })).toBeNull();
+
+    // Check grid column classes
+    const gridEl = sectionEl.querySelector('.grid');
+    expect(gridEl).toHaveClass('grid-cols-2');
+    expect(gridEl).toHaveClass('md:grid-cols-3');
+    expect(gridEl).toHaveClass('lg:grid-cols-4');
+
+    // 2. With 8 items
+    rerender(
+      <MemoryRouter>
+        <RecommendationSection
+          section={{ key: 'BECAUSE_YOU_VIEWED', title: 'Because you viewed Audio', items: makeItems(8) }}
+        />
+      </MemoryRouter>
+    );
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(8);
+
+    // 3. With 3 items
+    rerender(
+      <MemoryRouter>
+        <RecommendationSection
+          section={{ key: 'NEW_ARRIVALS', title: 'New Arrivals', items: makeItems(3) }}
+        />
+      </MemoryRouter>
+    );
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(3);
+  });
 });

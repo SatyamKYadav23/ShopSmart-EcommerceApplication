@@ -222,8 +222,20 @@ describe('Home page', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Shopping that knows you.' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Shop by category' })).toBeInTheDocument();
-    expect(screen.getByTestId('recommendations-loading')).toBeInTheDocument();
+    const loadingContainer = screen.getByTestId('recommendations-loading');
+    expect(loadingContainer).toBeInTheDocument();
+    expect(loadingContainer).toHaveAttribute('aria-busy', 'true');
     expect(screen.queryByRole('heading', { level: 2, name: 'Trending Now' })).not.toBeInTheDocument();
+
+    const skeletonGrids = loadingContainer.querySelectorAll('.grid');
+    expect(skeletonGrids).toHaveLength(2);
+    skeletonGrids.forEach((grid) => {
+      expect(grid).toHaveClass('grid-cols-2');
+      expect(grid).toHaveClass('md:grid-cols-3');
+      expect(grid).toHaveClass('lg:grid-cols-4');
+      const skeletons = grid.querySelectorAll('.animate-pulse');
+      expect(skeletons.length).toBeGreaterThanOrEqual(8);
+    });
   });
 
   it('error shows ErrorState and Retry reloads while hero and tiles stay', async () => {
@@ -410,4 +422,132 @@ describe('Home page', () => {
     expect(screen.getByText('Ultra Wireless Earbuds')).toBeInTheDocument();
     expect(screen.queryByTestId('recommendations-loading')).not.toBeInTheDocument();
   });
+
+  it('personalized response with sections of 12, 8, 12 and 12 items renders 44 cards in total with every item name present and first 4 eager', () => {
+    function generateItems(prefix, count) {
+      return Array.from({ length: count }).map((_, i) => ({
+        id: `${prefix}-${i + 1}`,
+        name: `${prefix} Product ${i + 1}`,
+        price: 1000 + i * 50,
+        categoryId: 1,
+        imageUrl: `https://example.com/${prefix}-${i + 1}.jpg`,
+        reason: `${prefix} reason`,
+      }));
+    }
+
+    const recItems = generateItems('Rec', 12);
+    const viewedItems = generateItems('Viewed', 8);
+    const trendingItems = generateItems('Trend', 12);
+    const newItems = generateItems('New', 12);
+
+    AuthContextModule.useAuth.mockReturnValue({
+      isAuthenticated: true,
+      user: { name: 'Alice' },
+    });
+    useHomeRecommendationsModule.default.mockReturnValue({
+      data: {
+        personalized: true,
+        sections: [
+          { key: 'RECOMMENDED_FOR_YOU', title: 'Recommended for You', items: recItems },
+          { key: 'BECAUSE_YOU_VIEWED', title: 'Because you viewed Electronics', items: viewedItems },
+          { key: 'TRENDING', title: 'Trending Now', items: trendingItems },
+          { key: 'NEW_ARRIVALS', title: 'New Arrivals', items: newItems },
+        ],
+      },
+      loading: false,
+      error: null,
+      reload: vi.fn(),
+    });
+
+    render(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+
+    // Total cards rendered: 12 + 8 + 12 + 12 = 44 cards
+    const allProducts = [...recItems, ...viewedItems, ...trendingItems, ...newItems];
+    const headings = screen.getAllByRole('heading', { level: 3 });
+    const headingTexts = new Set(headings.map((h) => h.textContent));
+
+    // Every item name is present
+    allProducts.forEach((item) => {
+      expect(headingTexts.has(item.name)).toBe(true);
+    });
+
+    // Images: exactly first section's first 4 are eager with fetchPriority="high", remaining 40 are lazy
+    const images = screen.getAllByRole('img');
+    expect(images).toHaveLength(44);
+
+    const eagerImages = images.filter(
+      (img) => img.getAttribute('loading') === 'eager' && img.getAttribute('fetchpriority') === 'high'
+    );
+    const lazyImages = images.filter(
+      (img) => img.getAttribute('loading') === 'lazy' && !img.getAttribute('fetchpriority')
+    );
+
+    expect(eagerImages).toHaveLength(4);
+    expect(lazyImages).toHaveLength(40);
+  }, 15000);
+
+  it('guest response (Trending and New Arrivals with 12 each) renders 24 cards with first 4 eager', () => {
+    function generateItems(prefix, count) {
+      return Array.from({ length: count }).map((_, i) => ({
+        id: `${prefix}-${i + 1}`,
+        name: `${prefix} Product ${i + 1}`,
+        price: 1000 + i * 50,
+        categoryId: 1,
+        imageUrl: `https://example.com/${prefix}-${i + 1}.jpg`,
+      }));
+    }
+
+    const trendingItems = generateItems('Trend', 12);
+    const newItems = generateItems('New', 12);
+
+    AuthContextModule.useAuth.mockReturnValue({
+      isAuthenticated: false,
+      user: null,
+    });
+    useHomeRecommendationsModule.default.mockReturnValue({
+      data: {
+        personalized: false,
+        sections: [
+          { key: 'TRENDING', title: 'Trending Now', items: trendingItems },
+          { key: 'NEW_ARRIVALS', title: 'New Arrivals', items: newItems },
+        ],
+      },
+      loading: false,
+      error: null,
+      reload: vi.fn(),
+    });
+
+    render(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+
+    // Total cards rendered: 12 + 12 = 24
+    const allGuestProducts = [...trendingItems, ...newItems];
+    const headings = screen.getAllByRole('heading', { level: 3 });
+    const headingTexts = new Set(headings.map((h) => h.textContent));
+
+    allGuestProducts.forEach((item) => {
+      expect(headingTexts.has(item.name)).toBe(true);
+    });
+
+    // First section's first 4 images eager, remaining 20 lazy
+    const images = screen.getAllByRole('img');
+    expect(images).toHaveLength(24);
+
+    const eagerImages = images.filter(
+      (img) => img.getAttribute('loading') === 'eager' && img.getAttribute('fetchpriority') === 'high'
+    );
+    const lazyImages = images.filter(
+      (img) => img.getAttribute('loading') === 'lazy' && !img.getAttribute('fetchpriority')
+    );
+
+    expect(eagerImages).toHaveLength(4);
+    expect(lazyImages).toHaveLength(20);
+  }, 15000);
 });
