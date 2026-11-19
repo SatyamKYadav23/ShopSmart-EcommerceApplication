@@ -1,6 +1,7 @@
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import AppLayout from './components/layout/AppLayout';
+import AdminLayout from './components/admin/AdminLayout';
 import Home from './pages/Home';
 import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
@@ -12,6 +13,7 @@ import OrderDetail from './pages/OrderDetail';
 import Wishlist from './pages/Wishlist';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import AdminDashboard from './pages/admin/AdminDashboard';
 import PlaceholderPage from './pages/PlaceholderPage';
 import NotFound from './pages/NotFound';
 import Styleguide from './pages/Styleguide';
@@ -26,6 +28,37 @@ export default function AppRoutes() {
       <Route element={<GuestOnlyRoute />}>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+      </Route>
+
+      {/* Admin routes under AdminRoute and AdminLayout (not AppLayout) */}
+      <Route element={<AdminRoute />}>
+        <Route element={<AdminLayout />}>
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route
+            path="/admin/products"
+            element={<PlaceholderPage title="Products" />}
+          />
+          <Route
+            path="/admin/products/new"
+            element={<PlaceholderPage title="New Product" />}
+          />
+          <Route
+            path="/admin/products/:id/edit"
+            element={<PlaceholderPage title="Edit Product" />}
+          />
+          <Route
+            path="/admin/orders"
+            element={<PlaceholderPage title="Orders" />}
+          />
+          <Route
+            path="/admin/orders/:id"
+            element={<PlaceholderPage title="Order Detail" />}
+          />
+          <Route
+            path="/admin/categories"
+            element={<PlaceholderPage title="Categories" />}
+          />
+        </Route>
       </Route>
 
       {/* Main app layout routes */}
@@ -43,22 +76,6 @@ export default function AppRoutes() {
           <Route path="/orders" element={<Orders />} />
           <Route path="/orders/:id" element={<OrderDetail />} />
           <Route path="/orders/:id/success" element={<OrderSuccess />} />
-        </Route>
-
-        {/* Admin only routes */}
-        <Route element={<AdminRoute />}>
-          <Route
-            path="/admin"
-            element={<PlaceholderPage title="Admin Dashboard" phase="Phase 10" />}
-          />
-          <Route
-            path="/admin/products"
-            element={<PlaceholderPage title="Admin Products" phase="Phase 10" />}
-          />
-          <Route
-            path="/admin/orders"
-            element={<PlaceholderPage title="Admin Orders" phase="Phase 10" />}
-          />
         </Route>
 
         {/* Dev only styleguide */}
