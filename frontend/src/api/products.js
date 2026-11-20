@@ -26,3 +26,18 @@ export async function getBrands(categoryId) {
   const response = await apiClient.get('/products/brands', { params });
   return response.data;
 }
+
+export async function createProduct(body) {
+  const response = await apiClient.post('/products', body);
+  return response.data;
+}
+
+export async function updateProduct(id, body) {
+  const response = await apiClient.put(`/products/${id}`, body);
+  return response.data;
+}
+
+export async function deactivateProduct(id) {
+  const response = await apiClient.delete(`/products/${id}`);
+  return response.data;
+}

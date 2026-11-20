@@ -4,9 +4,15 @@ import { getCategories } from '../api/categories';
 let categoryCache = null;
 
 // eslint-disable-next-line react-refresh/only-export-components, react/only-export-components
-export function _resetCategoryCache() {
+export function resetCategoryCache() {
   categoryCache = null;
 }
+
+// eslint-disable-next-line react-refresh/only-export-components, react/only-export-components
+export const _resetCategoryCache = resetCategoryCache;
+
+// eslint-disable-next-line react-refresh/only-export-components, react/only-export-components
+export const invalidateCategoriesCache = resetCategoryCache;
 
 export default function useCategories() {
   const [categories, setCategories] = useState(() => categoryCache);
@@ -40,5 +46,11 @@ export default function useCategories() {
     };
   }, []);
 
-  return { categories: categories || [], loading, error };
+  return {
+    categories: categories || [],
+    loading,
+    error,
+    invalidateCache: resetCategoryCache,
+    resetCategoryCache,
+  };
 }

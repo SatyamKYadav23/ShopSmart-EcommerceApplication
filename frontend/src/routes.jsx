@@ -14,6 +14,8 @@ import Wishlist from './pages/Wishlist';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminProducts from './pages/admin/AdminProducts';
+import AdminProductForm from './pages/admin/AdminProductForm';
 import PlaceholderPage from './pages/PlaceholderPage';
 import NotFound from './pages/NotFound';
 import Styleguide from './pages/Styleguide';
@@ -34,18 +36,9 @@ export default function AppRoutes() {
       <Route element={<AdminRoute />}>
         <Route element={<AdminLayout />}>
           <Route path="/admin" element={<AdminDashboard />} />
-          <Route
-            path="/admin/products"
-            element={<PlaceholderPage title="Products" />}
-          />
-          <Route
-            path="/admin/products/new"
-            element={<PlaceholderPage title="New Product" />}
-          />
-          <Route
-            path="/admin/products/:id/edit"
-            element={<PlaceholderPage title="Edit Product" />}
-          />
+          <Route path="/admin/products" element={<AdminProducts />} />
+          <Route path="/admin/products/new" element={<AdminProductForm />} />
+          <Route path="/admin/products/:id/edit" element={<AdminProductForm />} />
           <Route
             path="/admin/orders"
             element={<PlaceholderPage title="Orders" />}

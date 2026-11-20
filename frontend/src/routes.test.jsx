@@ -13,10 +13,16 @@ vi.mock('./context/AuthContext', () => ({
 
 vi.mock('./api/admin', () => ({
   getAdminStats: vi.fn(),
+  getAdminProducts: vi.fn(),
+  getAdminProduct: vi.fn(),
+  restoreProduct: vi.fn(),
 }));
 
 vi.mock('./hooks/useCategories', () => ({
   default: () => ({ categories: [], loading: false, error: null }),
+  resetCategoryCache: vi.fn(),
+  _resetCategoryCache: vi.fn(),
+  invalidateCategoriesCache: vi.fn(),
 }));
 
 vi.mock('./context/CartContext', () => ({
@@ -53,6 +59,19 @@ describe('Admin Route Guards in AppRoutes', () => {
       lowStockProducts: [],
       salesLast7Days: [],
     });
+    AdminApi.getAdminProducts.mockResolvedValue({
+      content: [],
+      totalElements: 0,
+      totalPages: 0,
+    });
+    AdminApi.getAdminProduct.mockResolvedValue({
+      id: 1,
+      name: 'Sample',
+      price: 100,
+      stock: 10,
+      active: true,
+      categoryId: 1,
+    });
   });
 
   it('redirects guest visiting /admin to /login', async () => {
@@ -61,6 +80,7 @@ describe('Admin Route Guards in AppRoutes', () => {
       user: null,
       isAuthenticated: false,
       isLoading: false,
+      logout: vi.fn(),
     });
 
     render(
@@ -71,9 +91,8 @@ describe('Admin Route Guards in AppRoutes', () => {
       </ToastProvider>
     );
 
-    // Guest should be redirected to Login page (heading is "Welcome back")
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Welcome back/i })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /welcome back/i })).toBeInTheDocument();
     });
     expect(screen.queryByRole('heading', { name: 'Dashboard' })).not.toBeInTheDocument();
   });
@@ -84,6 +103,7 @@ describe('Admin Route Guards in AppRoutes', () => {
       user: { id: 10, name: 'Customer Bob', role: 'CUSTOMER' },
       isAuthenticated: true,
       isLoading: false,
+      logout: vi.fn(),
     });
 
     render(
@@ -94,7 +114,6 @@ describe('Admin Route Guards in AppRoutes', () => {
       </ToastProvider>
     );
 
-    // Customer redirected away from /admin to Home with toast
     await waitFor(() => {
       expect(screen.queryByRole('heading', { name: 'Dashboard' })).not.toBeInTheDocument();
       expect(screen.getByText("You don't have access to that page.")).toBeInTheDocument();
@@ -135,6 +154,29 @@ describe('Admin Route Guards in AppRoutes', () => {
 
     render(
       <ToastProvider>
+        <MemoryRouter initialEntries={['/admin/orders']}>
+          <AppRoutes />
+        </MemoryRouter>
+      </ToastProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Orders' })).toBeInTheDocument();
+      expect(screen.getByText('Coming soon')).toBeInTheDocument();
+    });
+  });
+
+  it('renders admin product pages when ADMIN visits products routes', async () => {
+    AuthContextModule.useAuth.mockReturnValue({
+      status: 'authenticated',
+      user: { id: 1, name: 'Admin Alice', role: 'ADMIN' },
+      isAuthenticated: true,
+      isLoading: false,
+      logout: vi.fn(),
+    });
+
+    const { unmount } = render(
+      <ToastProvider>
         <MemoryRouter initialEntries={['/admin/products']}>
           <AppRoutes />
         </MemoryRouter>
@@ -143,7 +185,19 @@ describe('Admin Route Guards in AppRoutes', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Products' })).toBeInTheDocument();
-      expect(screen.getByText('Coming soon')).toBeInTheDocument();
+    });
+    unmount();
+
+    render(
+      <ToastProvider>
+        <MemoryRouter initialEntries={['/admin/products/new']}>
+          <AppRoutes />
+        </MemoryRouter>
+      </ToastProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'New product' })).toBeInTheDocument();
     });
   });
 });
