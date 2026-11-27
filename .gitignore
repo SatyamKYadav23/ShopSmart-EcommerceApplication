@@ -1,4 +1,6 @@
 node_modules
+docs/
+AGENT_RULES.md
 dist
 target
 .env
